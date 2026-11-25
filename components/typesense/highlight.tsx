@@ -1,25 +1,19 @@
 import type { ReactNode } from "react";
 
+import { HighlightedText } from "#/components/highlighted-text.tsx";
+import { highlightSegments } from "#/lib/display-value.ts";
+
 interface HighlightedSnippetProps {
 	snippet: string;
 }
 
-/**
- * Renders a typesense highlight `snippet` inline. The snippet may contain `<mark>` tags around
- * matched tokens; when it has no markup it is rendered as plain text.
- */
+/** Render Typesense's <mark> delimiters as React elements, keeping all other content as text. */
 export function HighlightedSnippet(props: Readonly<HighlightedSnippetProps>): ReactNode {
 	const { snippet } = props;
-
-	if (snippet.includes("<mark>")) {
-		return (
-			<span
-				// oxlint-disable-next-line react/no-danger
-				dangerouslySetInnerHTML={{ __html: snippet }}
-				className="[&_mark]:bg-fill-brand-strong [&_mark]:font-strong [&_mark]:text-text-inverse-strong [&_mark]:no-underline"
-			/>
-		);
-	}
-
-	return snippet;
+	const text = highlightSegments(snippet)
+		.map((part) => {
+			return part.text;
+		})
+		.join("");
+	return <HighlightedText value={{ text, highlight: snippet }} />;
 }

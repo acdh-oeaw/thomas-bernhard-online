@@ -4,20 +4,14 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { SearchResponseHit } from "typesense";
 
-import { HighlightedSnippet } from "#/components/typesense/index.ts";
+import { HighlightedText } from "#/components/highlighted-text.tsx";
 import { type SearchDisplayMode, searchResultRelationLimits } from "#/config/ui.ts";
 import type { WorkSearchDocument } from "#/lib/data.ts";
+import { fieldValue } from "#/lib/typesense/field-value.ts";
 
 import { type ResultCardField, resultCardValues, SearchResultCard } from "./search-result-card.tsx";
 
 type WorkHit = SearchResponseHit<WorkSearchDocument & { type?: "work" }>;
-type FieldHighlight = { snippet?: string; value?: string } | undefined;
-
-function fieldMarkup(highlight: WorkHit["highlight"], field: string): string | undefined {
-	const value = (highlight as Record<string, FieldHighlight>)[field];
-	return value?.value ?? value?.snippet;
-}
-
 export function WorkResultCard(
 	props: Readonly<{ hit: WorkHit; displayMode: SearchDisplayMode }>,
 ): ReactNode {
@@ -25,7 +19,7 @@ export function WorkResultCard(
 	const { document, highlight } = hit;
 	const t = useTranslations("ResultCard");
 	const tWork = useTranslations("WorkPage");
-	const title = fieldMarkup(highlight, "title");
+	const title = fieldValue(document, highlight, "title");
 	const locale = useLocale();
 	const languageNames = new Intl.DisplayNames([locale], { type: "language" });
 	const translations = document.translations ?? [];
@@ -87,19 +81,30 @@ export function WorkResultCard(
 		<SearchResultCard
 			displayMode={displayMode}
 			entityType="work"
-			header={title ? <HighlightedSnippet snippet={title} /> : document.title || tWork("untitled")}
+			header={<HighlightedText value={title.text ? title : tWork("untitled")} />}
 			href={`/work/${document.id}`}
 			image="work"
 			metadata={
 				displayMode === "list"
 					? [
-							{ label: t("category"), values: document.category ? [document.category] : [] },
+							{
+								label: t("category"),
+								values: document.category ? [fieldValue(document, highlight, "category")] : [],
+							},
 							...metadata,
 						]
 					: metadata
 			}
-			subheader={document.year}
-			tags={document.category ? [{ label: t("category"), value: document.category }] : []}
+			subheader={
+				document.year == null ? undefined : (
+					<HighlightedText value={fieldValue(document, highlight, "year")} />
+				)
+			}
+			tags={
+				document.category
+					? [{ label: t("category"), value: fieldValue(document, highlight, "category") }]
+					: []
+			}
 		/>
 	);
 }

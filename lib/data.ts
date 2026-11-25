@@ -489,7 +489,7 @@ function getItemSearches(params: ItemSearchParams) {
 		collection: "work" as const,
 		q: params.q,
 		query_by: ["title", "sameas", "category"],
-		highlight_full_fields: ["title"],
+		highlight_full_fields: ["title", "category"],
 		include_fields: searchWorkIncludeFields,
 		filter_by: withJoinFilter(
 			params.workFilterBy,
@@ -500,7 +500,7 @@ function getItemSearches(params: ItemSearchParams) {
 		collection: "translation" as const,
 		q: params.q,
 		query_by: ["title", "sameas", "language", "type"],
-		highlight_full_fields: ["title"],
+		highlight_full_fields: ["title", "language"],
 		include_fields: searchTranslationIncludeFields,
 		// Keep the work left join explicit alongside reverse publications for stable pagination.
 		filter_by: withJoinFilter(params.translationFilterBy, leftJoinFilter(["publication", "work"])),
@@ -518,20 +518,26 @@ function getItemSearches(params: ItemSearchParams) {
 			"publisher.name",
 			"tbit_shelfmark",
 		],
-		highlight_full_fields: ["title"],
+		highlight_full_fields: [
+			"title",
+			"subtitle",
+			"other_title_information",
+			"language",
+			"publisher.name",
+		],
 	};
 	const performanceSearch = {
 		collection: "performance" as const,
 		q: params.q,
 		query_by: ["title", "sameas", "type", "date_range", "directors.name", "actors.name"],
-		highlight_full_fields: ["title"],
+		highlight_full_fields: ["title", "directors.name", "actors.name"],
 		include_fields: searchPerformanceIncludeFields,
 	};
 	const eventSearch = {
 		collection: "event" as const,
 		q: params.q,
 		query_by: ["title", "sameas", "type_of_event", "date_range", "participant_ids.name"],
-		highlight_full_fields: ["title"],
+		highlight_full_fields: ["title", "type_of_event", "participant_ids.name"],
 		include_fields: searchEventIncludeFields,
 	};
 	const personSearch = {

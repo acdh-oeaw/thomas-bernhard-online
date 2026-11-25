@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 
+import { HighlightedText } from "#/components/highlighted-text.tsx";
+import type { Value } from "#/lib/display-value.ts";
+
 interface TagProps {
-	value: string;
+	value: Value;
 	label: string;
 }
 
@@ -14,7 +17,7 @@ export function Tag(props: Readonly<TagProps>): ReactNode {
 				{label}
 				{": "}
 			</span>
-			{value}
+			<HighlightedText value={value} />
 		</span>
 	);
 }

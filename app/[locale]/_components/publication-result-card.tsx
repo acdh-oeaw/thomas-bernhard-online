@@ -3,11 +3,13 @@ import type { ReactNode } from "react";
 import type { SearchResponseHit } from "typesense";
 
 import { DateRange } from "#/components/date-range.tsx";
+import { HighlightedText } from "#/components/highlighted-text.tsx";
 import { useLanguageLabel } from "#/components/language-label.tsx";
-import { HighlightedSnippet } from "#/components/typesense/index.ts";
 import { type SearchDisplayMode, searchResultRelationLimits } from "#/config/ui.ts";
 import type { PublicationSearchDocument } from "#/lib/data.ts";
-import { translationLabel } from "#/lib/translation-label.ts";
+import { formattedValue } from "#/lib/display-value.ts";
+import { highlightedTranslationLabel } from "#/lib/translation-label.ts";
+import { fieldValue } from "#/lib/typesense/field-value.ts";
 
 import { type ResultCardField, resultCardValues, SearchResultCard } from "./search-result-card.tsx";
 
@@ -21,11 +23,16 @@ export function PublicationResultCard(
 	const { document, highlight } = hit;
 	const t = useTranslations("ResultCard");
 	const language = useLanguageLabel(document.language, true);
-	const translations = (document.contained_translations ?? []).map(translationLabel);
-	const title = highlight.title;
-	const markup = title != null && "value" in title ? (title.value ?? title.snippet) : undefined;
+	const languageValue = formattedValue(fieldValue(document, highlight, "language"), language);
+	const translations = (document.contained_translations ?? []).map((translation, index) => {
+		return highlightedTranslationLabel(translation, highlight.contained_translations?.[index]);
+	});
+
 	const cardMetadata: Array<ResultCardField> = [
-		{ label: t("publisher"), values: document.publisher?.name ? [document.publisher.name] : [] },
+		{
+			label: t("publisher"),
+			values: document.publisher?.name ? [fieldValue(document, highlight, "publisher.name")] : [],
+		},
 		{
 			label: t("contains"),
 			...resultCardValues(
@@ -36,17 +43,23 @@ export function PublicationResultCard(
 		},
 	];
 	const listMetadata: Array<ResultCardField> = [
-		{ label: t("language"), values: language ? [language] : [] },
+		{ label: t("language"), values: language ? [languageValue] : [] },
 		...cardMetadata,
-		{ label: t("isbn"), values: document.isbn == null ? [] : [String(document.isbn)] },
-		{ label: t("source"), values: document.source ? [document.source] : [] },
+		{
+			label: t("isbn"),
+			values: document.isbn == null ? [] : [fieldValue(document, highlight, "isbn")],
+		},
+		{
+			label: t("source"),
+			values: document.source ? [fieldValue(document, highlight, "source")] : [],
+		},
 	];
 
 	return (
 		<SearchResultCard
 			displayMode={displayMode}
 			entityType="manifestation"
-			header={markup ? <HighlightedSnippet snippet={markup} /> : document.title}
+			header={<HighlightedText value={fieldValue(document, highlight, "title")} />}
 			href={`/publication/${document.id}`}
 			image="publication"
 			metadata={displayMode === "card" ? cardMetadata : listMetadata}
@@ -57,8 +70,12 @@ export function PublicationResultCard(
 					to={document.publication_date_to}
 				/>
 			}
-			summary={document.subtitle}
-			tags={language ? [{ label: t("language"), value: language }] : []}
+			summary={
+				document.subtitle ? (
+					<HighlightedText value={fieldValue(document, highlight, "subtitle")} />
+				) : undefined
+			}
+			tags={language ? [{ label: t("language"), value: languageValue }] : []}
 		/>
 	);
 }

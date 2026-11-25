@@ -2,10 +2,12 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { SearchResponseHit } from "typesense";
 
+import { HighlightedText } from "#/components/highlighted-text.tsx";
 import { useLanguageLabel } from "#/components/language-label.tsx";
-import { HighlightedSnippet } from "#/components/typesense/index.ts";
 import { type SearchDisplayMode, searchResultRelationLimits } from "#/config/ui.ts";
 import type { UniversalSearchDocument } from "#/lib/data.ts";
+import { formattedValue, joinValues } from "#/lib/display-value.ts";
+import { fieldValue } from "#/lib/typesense/field-value.ts";
 
 import { type ResultCardField, resultCardValues, SearchResultCard } from "./search-result-card.tsx";
 
@@ -18,22 +20,25 @@ export function TranslationResultCard(
 	const { document, highlight } = hit;
 	const t = useTranslations("ResultCard");
 	const language = useLanguageLabel(document.language, true);
-	const title = highlight.title;
-	const markup = title != null && "value" in title ? (title.value ?? title.snippet) : undefined;
+	const languageValue = formattedValue(fieldValue(document, highlight, "language"), language);
+
 	const work = document.work;
 	const original = work
-		? `${work.title}${work.year == null ? "" : ` (${String(work.year)})`}`
+		? joinValues([
+				fieldValue(document, highlight, "work.title"),
+				...(work.year == null ? [] : [" (", fieldValue(document, highlight, "work.year"), ")"]),
+			])
 		: undefined;
-	const translators = (document.authors ?? []).map((person) => {
-		return person.name;
+	const translators = (document.authors ?? []).map((person, index) => {
+		return fieldValue(document, highlight, ["authors", index, "name"]);
 	});
-	const publications = (document.manifestations ?? []).map((publication) => {
-		return publication.title;
+	const publications = (document.manifestations ?? []).map((publication, index) => {
+		return fieldValue(document, highlight, ["manifestations", index, "title"]);
 	});
 	const attributes: Array<ResultCardField> = [
 		{
 			label: t("language"),
-			values: language ? [language] : [],
+			values: language ? [languageValue] : [],
 		},
 	];
 	const cardMetadata: Array<ResultCardField> = [
@@ -64,12 +69,16 @@ export function TranslationResultCard(
 		<SearchResultCard
 			displayMode={displayMode}
 			entityType="translation"
-			header={markup ? <HighlightedSnippet snippet={markup} /> : document.title}
+			header={<HighlightedText value={fieldValue(document, highlight, "title")} />}
 			href={`/translation/${document.id}`}
 			image="translation"
 			metadata={displayMode === "card" ? cardMetadata : listMetadata}
-			subheader={document.year}
-			tags={language ? [{ label: t("language"), value: language }] : []}
+			subheader={
+				document.year == null ? undefined : (
+					<HighlightedText value={fieldValue(document, highlight, "year")} />
+				)
+			}
+			tags={language ? [{ label: t("language"), value: languageValue }] : []}
 		/>
 	);
 }

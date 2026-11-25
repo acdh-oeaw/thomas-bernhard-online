@@ -7,21 +7,22 @@ import { Tag } from "#/components/ui/tag.tsx";
 import { ValueList } from "#/components/ui/value-list.tsx";
 import { entityBrandStyle, type SearchDisplayMode } from "#/config/ui.ts";
 import { itemCollections, type ItemType } from "#/lib/data.ts";
+import { type Value, valueText } from "#/lib/display-value.ts";
 
 export interface ResultCardField {
 	label: string;
 	labelSeparator?: string;
-	values: ReadonlyArray<string>;
+	values: ReadonlyArray<Value>;
 	more?: number;
 	suffix?: string;
 }
 
 /** Select visible examples while keeping the full backend total for the remainder. */
-export function resultCardValues(
-	values: ReadonlyArray<string>,
+export function resultCardValues<T extends Value>(
+	values: ReadonlyArray<T>,
 	limit: number,
 	totalCount = values.length,
-): Pick<ResultCardField, "values" | "more"> {
+): { values: ReadonlyArray<T>; more?: number } {
 	const visibleValues = values.slice(0, limit);
 	const remaining = Math.max(totalCount - visibleValues.length, 0);
 	return { values: visibleValues, more: remaining > 0 ? remaining : undefined };
@@ -41,7 +42,7 @@ function ResultCardValue(
 
 export interface ResultCardTag {
 	label: string;
-	value: string;
+	value: Value;
 }
 
 const emptyTags: ReadonlyArray<ResultCardTag> = [];
@@ -140,7 +141,11 @@ export function SearchResultCard(props: Readonly<SearchResultCardProps>): ReactN
 											>
 												{tags.map(({ label, value }) => {
 													return (
-														<Tag key={JSON.stringify([label, value])} label={label} value={value} />
+														<Tag
+															key={JSON.stringify([label, valueText(value)])}
+															label={label}
+															value={value}
+														/>
 													);
 												})}
 											</div>

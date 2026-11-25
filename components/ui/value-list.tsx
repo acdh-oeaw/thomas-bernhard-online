@@ -1,8 +1,11 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
+import { HighlightedText } from "#/components/highlighted-text.tsx";
+import { keyedValues, type Value } from "#/lib/display-value.ts";
+
 interface ValueListProps {
-	values: ReadonlyArray<string>;
+	values: ReadonlyArray<Value>;
 	/** Number of additional values omitted from the list. */
 	more?: number;
 	separator?: string;
@@ -11,12 +14,7 @@ interface ValueListProps {
 export function ValueList(props: Readonly<ValueListProps>): ReactNode {
 	const { values, more, separator = ", " } = props;
 	const t = useTranslations("ValueList");
-	const occurrences = new Map<string, number>();
-	const items = values.map((value) => {
-		const occurrence = occurrences.get(value) ?? 0;
-		occurrences.set(value, occurrence + 1);
-		return { value, key: JSON.stringify([value, occurrence]) };
-	});
+	const items = keyedValues(values);
 
 	if (items.length === 0 && more == null) return null;
 
@@ -27,7 +25,7 @@ export function ValueList(props: Readonly<ValueListProps>): ReactNode {
 					<li key={key} className="inline">
 						{index > 0 ? <span aria-hidden={true}>{separator}</span> : null}
 						<span className="rounded-1 bg-fill-weak box-decoration-clone px-1 py-0.5 text-text-strong">
-							{value}
+							<HighlightedText value={value} />
 						</span>
 					</li>
 				);
