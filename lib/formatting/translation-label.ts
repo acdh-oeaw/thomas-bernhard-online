@@ -1,7 +1,7 @@
 import type { SearchResponseHighlight } from "typesense/lib/Typesense/Documents";
 
 import type { Translation, Work } from "#/lib/data.ts";
-import { type DisplayValue, joinValues } from "#/lib/display-value.ts";
+import { type DisplayValue, joinValues } from "#/lib/formatting/display-value.ts";
 import { fieldValue } from "#/lib/typesense/field-value.ts";
 
 type TranslationReference = Pick<Translation, "title"> & { work?: Pick<Work, "title"> | null };

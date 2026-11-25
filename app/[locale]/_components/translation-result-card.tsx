@@ -6,7 +6,7 @@ import { HighlightedText } from "#/components/highlighted-text.tsx";
 import { useLanguageLabel } from "#/components/language-label.tsx";
 import { type SearchDisplayMode, searchResultRelationLimits } from "#/config/ui.ts";
 import type { UniversalSearchDocument } from "#/lib/data.ts";
-import { formattedValue, joinValues } from "#/lib/display-value.ts";
+import { formattedValue, joinValues } from "#/lib/formatting/display-value.ts";
 import { fieldValue } from "#/lib/typesense/field-value.ts";
 
 import { type ResultCardField, resultCardValues, SearchResultCard } from "./search-result-card.tsx";

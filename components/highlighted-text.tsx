@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 
-import { highlightSegments, keyedValues, type Value } from "#/lib/display-value.ts";
+import { highlightSegments, keyedValues, type Value } from "#/lib/formatting/display-value.ts";
 
 export function HighlightedText(props: Readonly<{ value: Value }>): ReactNode {
 	const { value } = props;

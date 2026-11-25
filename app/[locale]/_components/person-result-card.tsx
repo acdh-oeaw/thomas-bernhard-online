@@ -5,7 +5,7 @@ import type { SearchResponseHit } from "typesense";
 import { HighlightedText } from "#/components/highlighted-text.tsx";
 import { type SearchDisplayMode, searchResultRelationLimits } from "#/config/ui.ts";
 import type { UniversalSearchDocument } from "#/lib/data.ts";
-import { highlightedTranslationLabel } from "#/lib/translation-label.ts";
+import { highlightedTranslationLabel } from "#/lib/formatting/translation-label.ts";
 import { fieldValue } from "#/lib/typesense/field-value.ts";
 
 import { type ResultCardField, resultCardValues, SearchResultCard } from "./search-result-card.tsx";

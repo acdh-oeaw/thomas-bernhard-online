@@ -1,6 +1,6 @@
 import type { SearchResponseHighlight } from "typesense/lib/Typesense/Documents";
 
-import type { DisplayValue } from "#/lib/display-value.ts";
+import type { DisplayValue } from "#/lib/formatting/display-value.ts";
 
 type Scalar = string | number | boolean;
 

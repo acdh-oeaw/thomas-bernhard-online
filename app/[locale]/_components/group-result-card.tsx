@@ -5,8 +5,8 @@ import type { SearchResponseHit } from "typesense";
 import { HighlightedText } from "#/components/highlighted-text.tsx";
 import { type SearchDisplayMode, searchResultRelationLimits } from "#/config/ui.ts";
 import type { UniversalSearchDocument } from "#/lib/data.ts";
-import { formatDateRange } from "#/lib/date-range.ts";
-import { joinValues } from "#/lib/display-value.ts";
+import { formatDateRange } from "#/lib/formatting/date-range.ts";
+import { joinValues } from "#/lib/formatting/display-value.ts";
 import { fieldValue } from "#/lib/typesense/field-value.ts";
 
 import { type ResultCardField, resultCardValues, SearchResultCard } from "./search-result-card.tsx";

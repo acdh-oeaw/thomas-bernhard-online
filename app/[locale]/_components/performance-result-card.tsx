@@ -8,7 +8,7 @@ import { DateRange } from "#/components/date-range.tsx";
 import { HighlightedText } from "#/components/highlighted-text.tsx";
 import { type SearchDisplayMode, searchResultRelationLimits } from "#/config/ui.ts";
 import type { PerformanceSearchDocument } from "#/lib/data.ts";
-import { joinValues } from "#/lib/display-value.ts";
+import { joinValues } from "#/lib/formatting/display-value.ts";
 import { fieldValue } from "#/lib/typesense/field-value.ts";
 
 import { type ResultCardField, resultCardValues, SearchResultCard } from "./search-result-card.tsx";

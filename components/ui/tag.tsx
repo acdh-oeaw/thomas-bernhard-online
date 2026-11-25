@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { HighlightedText } from "#/components/highlighted-text.tsx";
-import type { Value } from "#/lib/display-value.ts";
+import type { Value } from "#/lib/formatting/display-value.ts";
 
 interface TagProps {
 	value: Value;

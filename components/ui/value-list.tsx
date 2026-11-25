@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { HighlightedText } from "#/components/highlighted-text.tsx";
-import { keyedValues, type Value } from "#/lib/display-value.ts";
+import { keyedValues, type Value } from "#/lib/formatting/display-value.ts";
 
 interface ValueListProps {
 	values: ReadonlyArray<Value>;

@@ -9,7 +9,7 @@ import { TBNavLink } from "#/components/entity-links/tb-nav-link.tsx";
 import { LanguageLabel } from "#/components/language-label.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getTranslation } from "#/lib/data.ts";
-import { formatDateRange } from "#/lib/date-range.ts";
+import { formatDateRange } from "#/lib/formatting/date-range.ts";
 import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
 
 type TranslationPageProps = PageProps<"/[locale]/translation/[id]">;

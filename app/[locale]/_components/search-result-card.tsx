@@ -7,7 +7,7 @@ import { Tag } from "#/components/ui/tag.tsx";
 import { ValueList } from "#/components/ui/value-list.tsx";
 import { entityBrandStyle, type SearchDisplayMode } from "#/config/ui.ts";
 import { itemCollections, type ItemType } from "#/lib/data.ts";
-import { type Value, valueText } from "#/lib/display-value.ts";
+import { type Value, valueText } from "#/lib/formatting/display-value.ts";
 
 export interface ResultCardField {
 	label: string;

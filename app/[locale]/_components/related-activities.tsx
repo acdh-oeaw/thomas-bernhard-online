@@ -5,7 +5,7 @@ import { GroupLink } from "#/components/entity-links/group-link.tsx";
 import { TBNavLink } from "#/components/entity-links/tb-nav-link.tsx";
 import { WorkLink } from "#/components/entity-links/work-link.tsx";
 import type { EventWithRelations, PerformanceWithRelations } from "#/lib/data.ts";
-import { formatDateRange } from "#/lib/date-range.ts";
+import { formatDateRange } from "#/lib/formatting/date-range.ts";
 
 /** Keep event and performance links and role labels distinct on related entity pages. */
 export function RelatedActivities(

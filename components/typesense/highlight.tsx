@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { HighlightedText } from "#/components/highlighted-text.tsx";
-import { highlightSegments } from "#/lib/display-value.ts";
+import { highlightSegments } from "#/lib/formatting/display-value.ts";
 
 interface HighlightedSnippetProps {
 	snippet: string;
