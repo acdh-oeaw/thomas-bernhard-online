@@ -8,6 +8,7 @@ import type {
 import { searchResultRelationLimits } from "#/config/ui.ts";
 import { physicalCollectionName } from "#/lib/typesense/collection-name.ts";
 import { collections } from "#/lib/typesense/collections.ts";
+import { createTypesenseClient } from "#/lib/typesense/create-typesense-client.ts";
 import type { DocumentFromSchema } from "#/lib/typesense/schema.ts";
 import {
 	type CollectionName,
@@ -127,6 +128,18 @@ export type WorkWithRelations = DocumentWithJoins<
 	}
 >;
 
+/** Poster labels are used on detail pages; posters are not a searchable UI entity. */
+export interface RelatedPoster {
+	id: string;
+	performance_id?: string | null;
+	title: string;
+	year?: number | null;
+	country?: string | null;
+	sameas: Array<string>;
+}
+
+export type WorkDetail = WorkWithRelations & { posters?: Array<RelatedPoster> };
+
 /** The explicitly requested relation projection returned by `getTranslation`. */
 export type TranslationWithRelations = DocumentWithJoins<
 	Translation,
@@ -139,7 +152,10 @@ export type TranslationWithRelations = DocumentWithJoins<
 
 /** Publications with the translations referenced by their `translations` field. */
 export type ManifestationWithRelations = DocumentWithJoins<
-	Manifestation,
+	Manifestation & {
+		// Typesense nests joins of object reference fields inside their source object.
+		publisher?: (NonNullable<Manifestation["publisher"]> & { publisher_group?: Group }) | null;
+	},
 	{
 		contained_translations: Array<
 			DocumentWithJoins<Translation, { work: Pick<Work, "id" | "title"> }>
@@ -217,16 +233,28 @@ export type PublicationSearchDocument = DocumentWithJoins<
 /** The explicitly requested relation projection returned by `getperformance`. */
 export type PerformanceWithRelations = DocumentWithJoins<
 	Performance,
-	{ work: Work; theaters: Array<Group> }
+	{
+		work: Work;
+		theaters: Array<Group>;
+		posters: Array<RelatedPoster>;
+		director_people: Array<Person>;
+		actor_people: Array<Person>;
+	}
 >;
 
-export type EventWithRelations = DocumentWithJoins<Event, { work: Work; location: Group }>;
+export type EventWithRelations = DocumentWithJoins<
+	Event,
+	{ work: Work; location: Group; participants: Array<Person> }
+>;
 
 export type PersonWithRelations = DocumentWithJoins<
 	Person,
 	object,
 	{
 		translations: Array<DocumentWithJoins<Translation, { work: Work }>>;
+		directed_performances: Array<PerformanceWithRelations>;
+		acted_performances: Array<PerformanceWithRelations>;
+		events: Array<EventWithRelations>;
 	}
 >;
 
@@ -236,6 +264,7 @@ export type GroupWithRelations = DocumentWithJoins<
 	{
 		performances: Array<PerformanceWithRelations>;
 		events: Array<EventWithRelations>;
+		publications: Array<Manifestation>;
 	}
 >;
 
@@ -367,6 +396,9 @@ export function getWorks(
 ): Promise<SearchResponse<Work>> {
 	return searchCollection("work", params, options);
 }
+
+const detailPosterJoin = `$${physicalCollectionName("poster")}(id,title,year,country,sameas,strategy:nest_array) as posters`;
+const posterLeftJoinFilter = `($${physicalCollectionName("poster")}(id:*) || id:*)`;
 
 const detailPerformanceJoin = defineJoin(
 	"performance",
@@ -718,26 +750,26 @@ export async function getWork(id: string, options?: SearchOptions): Promise<Work
 	return response.hits?.[0]?.document ?? null;
 }
 
+const workRelationIncludeFields = [
+	defineJoin(
+		"translation",
+		`*,${
+			defineJoin("person", translatorFields, {
+				alias: "translators",
+				strategy: "nest_array",
+			}).clause
+		},sort_by:year:asc,strategy:nest_array`,
+		{ alias: "translations" },
+	).clause,
+	detailPerformanceJoin,
+	detailEventJoin,
+].join(",");
+
 /** Works with their translations and performances resolved through reverse joins. */
 export function getWorksWithRelations(
 	params: WorkSearchParams,
 	options?: SearchOptions,
 ): Promise<SearchResponse<WorkWithRelations>> {
-	const includeFields = [
-		defineJoin(
-			"translation",
-			`*,${
-				defineJoin("person", translatorFields, {
-					alias: "translators",
-					strategy: "nest_array",
-				}).clause
-			},sort_by:year:asc,strategy:nest_array`,
-			{ alias: "translations" },
-		).clause,
-		detailPerformanceJoin,
-		detailEventJoin,
-	].join(",");
-
 	return searchCollection<"work", WorkWithRelations>(
 		"work",
 		{
@@ -746,7 +778,7 @@ export function getWorksWithRelations(
 				params.filter_by,
 				leftJoinFilter(["translation", "performance", "event"]),
 			),
-			include_fields: includeFields,
+			include_fields: workRelationIncludeFields,
 		},
 		options,
 	);
@@ -756,9 +788,17 @@ export function getWorksWithRelations(
 export async function getWorkWithRelations(
 	id: string,
 	options?: SearchOptions,
-): Promise<WorkWithRelations | null> {
-	const response = await getWorksWithRelations(
-		{ filter_by: `id:=${filterString(id)}`, per_page: 1 },
+): Promise<WorkDetail | null> {
+	const response = await searchCollection<"work", WorkDetail>(
+		"work",
+		{
+			filter_by: withJoinFilter(
+				`id:=${filterString(id)}`,
+				`${leftJoinFilter(["translation", "performance", "event"])} && ${posterLeftJoinFilter}`,
+			),
+			include_fields: `${workRelationIncludeFields},${detailPosterJoin}`,
+			per_page: 1,
+		},
 		options,
 	);
 
@@ -822,7 +862,14 @@ export async function getPerformance(
 		options,
 	);
 
-	return response.hits?.[0]?.document ?? null;
+	const document = response.hits?.[0]?.document;
+	if (document == null) return null;
+	const [director_people, actor_people, posters] = await Promise.all([
+		getReferencedPeople(document.directors ?? [], options),
+		getReferencedPeople(document.actors ?? [], options),
+		getPerformancePosters(document, options),
+	]);
+	return { ...document, director_people, actor_people, posters };
 }
 
 export function getEvents(
@@ -847,7 +894,12 @@ export async function getEvent(
 ): Promise<EventWithRelations | null> {
 	const response = await getEvents({ filter_by: `id:=${filterString(id)}`, per_page: 1 }, options);
 
-	return response.hits?.[0]?.document ?? null;
+	const document = response.hits?.[0]?.document;
+	if (document == null) return null;
+	return {
+		...document,
+		participants: await getReferencedPeople(document.participant_ids ?? [], options),
+	};
 }
 
 export type PersonSearchParams = DataSearchParams<"person">;
@@ -883,7 +935,30 @@ export async function getPerson(
 ): Promise<PersonWithRelations | null> {
 	const response = await getPeople({ filter_by: `id:=${filterString(id)}`, per_page: 1 }, options);
 
-	return response.hits?.[0]?.document ?? null;
+	const document = response.hits?.[0]?.document;
+	if (document == null) return null;
+	// These embedded IDs are indexed fields, but are not declared reference fields in the schema.
+	const [directed_performances, acted_performances, events] = await Promise.all([
+		allRelatedPages((page) => {
+			return getPerformances(
+				{ filter_by: `directors.id:=${filterString(id)}`, page, per_page: 250 },
+				options,
+			);
+		}),
+		allRelatedPages((page) => {
+			return getPerformances(
+				{ filter_by: `actors.id:=${filterString(id)}`, page, per_page: 250 },
+				options,
+			);
+		}),
+		allRelatedPages((page) => {
+			return getEvents(
+				{ filter_by: `participant_ids.id:=${filterString(id)}`, page, per_page: 250 },
+				options,
+			);
+		}),
+	]);
+	return { ...document, directed_performances, acted_performances, events };
 }
 
 export function getGroups(
@@ -899,13 +974,17 @@ export function getGroups(
 			alias: "events",
 			strategy: "nest_array",
 		}).clause,
+		defineJoin("publication", "*", { alias: "publications", strategy: "nest_array" }).clause,
 	].join(",");
 
 	return searchCollection<"group", GroupWithRelations>(
 		"group",
 		{
 			...params,
-			filter_by: withJoinFilter(params.filter_by, leftJoinFilter(["performance", "event"])),
+			filter_by: withJoinFilter(
+				params.filter_by,
+				leftJoinFilter(["performance", "event", "publication"]),
+			),
 			include_fields: includeFields,
 		},
 		options,
@@ -930,10 +1009,82 @@ export async function getManifestation(
 		"publication",
 		{
 			filter_by: `id:=${filterString(id)}`,
-			include_fields: `*,${defineJoin("translation", `*,${publicationWorkJoin}`, { alias: "contained_translations", strategy: "nest_array" }).clause}`,
+			include_fields: `*,${defineJoin("translation", `*,${publicationWorkJoin}`, { alias: "contained_translations", strategy: "nest_array" }).clause},${defineJoin("group", "*", { alias: "publisher_group" }).clause}`,
 			per_page: 1,
 		},
 		options,
 	);
 	return response.hits?.[0]?.document ?? null;
+}
+
+/** Fetch every page of explicit relations; detail pages must not silently show only a sample. */
+async function allRelatedPages<D extends { id: string }>(
+	fetchPage: (page: number) => Promise<SearchResponse<D>>,
+): Promise<Array<D>> {
+	const documents: Array<D> = [];
+	for (let page = 1; ; page++) {
+		const response = await fetchPage(page);
+		const hits = response.hits ?? [];
+		documents.push(
+			...hits.map((hit) => {
+				return hit.document;
+			}),
+		);
+		if (hits.length === 0 || documents.length >= response.found) return documents;
+	}
+}
+
+async function getReferencedPeople(
+	values: ReadonlyArray<{ id?: string | null }>,
+	options?: SearchOptions,
+): Promise<Array<Person>> {
+	const ids = [
+		...new Set(
+			values.flatMap((value) => {
+				return value.id ? [value.id] : [];
+			}),
+		),
+	];
+	if (ids.length === 0) return [];
+	return allRelatedPages((page) => {
+		return searchCollection(
+			"person",
+			{
+				q: "*",
+				filter_by: `id:=[${ids.map(filterString).join(",")}]`,
+				per_page: 250,
+				page,
+			},
+			options,
+		);
+	});
+}
+
+/** Both poster.performance_id and performance.poster_ids can carry the direct relationship. */
+async function getPerformancePosters(
+	performance: Performance,
+	options?: SearchOptions,
+): Promise<Array<RelatedPoster>> {
+	const ids = new Set(performance.poster_ids ?? []);
+	// The deployed index stores performance_id but rejects filters on that field. Narrow the
+	// candidates by their indexed work reference, then match the stored performance IDs locally.
+	const filter = `work_id:=${filterString(performance.work_id)}${ids.size ? ` || id:=[${[...ids].map(filterString).join(",")}]` : ""}`;
+	const candidates = await allRelatedPages((page) => {
+		return createTypesenseClient()
+			.collections<RelatedPoster>(physicalCollectionName("poster"))
+			.documents()
+			.search(
+				{
+					q: "*",
+					filter_by: filter,
+					include_fields: "id,title,year,country,sameas,performance_id",
+					page,
+					per_page: 250,
+				},
+				options,
+			);
+	});
+	return candidates.filter((poster) => {
+		return poster.performance_id === performance.id || ids.has(poster.id);
+	});
 }
