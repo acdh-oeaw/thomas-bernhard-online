@@ -263,5 +263,27 @@
 		"manifestation": "Publikation",
 		"performance": "Aufführung",
 		"poster": "Plakat"
+	},
+	"EntityDetail": {
+		"work": "Werk",
+		"translation": "Übersetzung",
+		"publication": "Publikation",
+		"performance": "Aufführung",
+		"event": "Veranstaltung",
+		"person": "Person",
+		"group": "Gruppe",
+		"id": "ID",
+		"type": "Typ",
+		"subtitle": "Untertitel",
+		"other-title-information": "Weitere Titelangaben",
+		"publication-date": "Erscheinungsdatum",
+		"relevant-pages": "Relevante Seiten",
+		"shelfmark": "TBiT-Signatur",
+		"date": "Datum",
+		"date-as-recorded": "Datumsangabe der Quelle",
+		"posters": "Plakate",
+		"directed-performances": "Aufführungen als Regisseur:in",
+		"acted-performances": "Aufführungen als Darsteller:in",
+		"participated-events": "Teilnahme an Veranstaltungen"
 	}
 }

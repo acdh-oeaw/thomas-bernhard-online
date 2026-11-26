@@ -144,7 +144,7 @@ export type WorkDetail = WorkWithRelations & { posters?: Array<RelatedPoster> };
 export type TranslationWithRelations = DocumentWithJoins<
 	Translation,
 	{
-		work: DocumentWithJoins<Work, object, { events: Array<EventWithRelations> }>;
+		work: Work;
 		authors: Array<Person>;
 	},
 	{ manifestations: Array<Manifestation> }
@@ -411,12 +411,12 @@ const detailEventJoin = defineJoin(
 	{ alias: "events", strategy: "nest_array" },
 ).clause;
 const translationIncludeFields = [
-	defineJoin("work", `*,${detailEventJoin}`, { alias: "work" }).clause,
+	defineJoin("work", "*", { alias: "work" }).clause,
 	defineJoin("person", nestArray, { alias: "authors" }).clause,
 	defineJoin("publication", nestArray, { alias: "manifestations" }).clause,
 ].join(",");
 
-const translationJoinFilter = `${leftJoinFilter(["publication"])} && (${joinFilterClause("work", leftJoinFilter(["event"]))} || id:*)`;
+const translationJoinFilter = leftJoinFilter(["publication", "work"]);
 
 const publicationWorkJoin = defineJoin("work", ["id", "title"]).clause;
 

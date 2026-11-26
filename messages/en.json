@@ -263,5 +263,27 @@
 		"manifestation": "Publication",
 		"performance": "Performance",
 		"poster": "Poster"
+	},
+	"EntityDetail": {
+		"work": "Work",
+		"translation": "Translation",
+		"publication": "Publication",
+		"performance": "Performance",
+		"event": "Event",
+		"person": "Person",
+		"group": "Group",
+		"id": "ID",
+		"type": "Type",
+		"subtitle": "Subtitle",
+		"other-title-information": "Other title information",
+		"publication-date": "Publication date",
+		"relevant-pages": "Relevant pages",
+		"shelfmark": "TBiT shelfmark",
+		"date": "Date",
+		"date-as-recorded": "Date as recorded",
+		"posters": "Posters",
+		"directed-performances": "Performances directed",
+		"acted-performances": "Performances as cast member",
+		"participated-events": "Events participated in"
 	}
 }
