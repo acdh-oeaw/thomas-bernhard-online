@@ -104,42 +104,36 @@ test.describe("i18n", () => {
 		}
 	});
 
-	test("should set alternate links in response header", async ({
+	test("should set alternate links in page metadata", async ({
 		createIndexPage,
 		createImprintPage,
 	}) => {
-		function createAbsoluteUrl(pathname: string) {
-			return String(createUrl({ baseUrl: env.NEXT_PUBLIC_APP_BASE_URL, pathname }));
-		}
-
 		for (const locale of locales) {
 			const { indexPage } = await createIndexPage(locale);
-			const response = await indexPage.goto();
-			const headers = response?.headers().link?.split(/, |\n/);
-			expect(headers).toEqual(
-				expect.arrayContaining([
-					`<${createAbsoluteUrl("/de")}>; rel="alternate"; hreflang="de-AT"`,
-					`<${createAbsoluteUrl("/en")}>; rel="alternate"; hreflang="en-GB"`,
-					`<${createAbsoluteUrl("/")}>; rel="alternate"; hreflang="x-default"`,
-				]),
-			);
-		}
-
-		for (const locale of locales) {
 			const { imprintPage } = await createImprintPage(locale);
-			const response = await imprintPage.goto();
-			const headers = response?.headers().link?.split(/, |\n/);
-			expect(headers).toEqual(
-				expect.arrayContaining([
-					`<${createAbsoluteUrl("/de/imprint")}>; rel="alternate"; hreflang="de-AT"`,
-					`<${createAbsoluteUrl("/en/imprint")}>; rel="alternate"; hreflang="en-GB"`,
-				]),
-			);
-			expect(headers).toEqual(
-				expect.not.arrayContaining([
-					`<${createAbsoluteUrl("/imprint")}>; rel="alternate"; hreflang="x-default"`,
-				]),
-			);
+
+			for (const [localizedPage, pathname] of [
+				[indexPage, ""],
+				[imprintPage, "/imprint"],
+			] as const) {
+				await localizedPage.goto();
+
+				const selector = 'link[rel="alternate"][hreflang]';
+				await expect(localizedPage.page.locator(selector)).toHaveCount(2);
+				for (const [language, prefix] of [
+					["de-AT", "/de"],
+					["en-GB", "/en"],
+				]) {
+					await expect(
+						localizedPage.page.locator(`${selector}[hreflang="${language}"]`),
+					).toHaveAttribute(
+						"href",
+						String(
+							createUrl({ baseUrl: env.NEXT_PUBLIC_APP_BASE_URL, pathname: prefix + pathname }),
+						),
+					);
+				}
+			}
 		}
 	});
 });

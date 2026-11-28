@@ -7,14 +7,11 @@ import type { ReactNode } from "react";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { env } from "#/config/env.config.ts";
 import { getAlternates } from "#/lib/i18n/alternates.ts";
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 import type { IntlLocale } from "#/lib/i18n/locales.ts";
 import { isHttpError } from "#/lib/server/errors.ts";
 
-interface ImprintPageProps {
-	params: Promise<{
-		locale: IntlLocale;
-	}>;
-}
+type ImprintPageProps = PageProps<"/[locale]/imprint">;
 
 export async function generateMetadata(
 	props: Readonly<ImprintPageProps>,
@@ -23,6 +20,7 @@ export async function generateMetadata(
 	const { params } = props;
 
 	const { locale } = await params;
+	assertValidLocale(locale);
 	const t = await getTranslations({ locale, namespace: "ImprintPage" });
 
 	const metadata: Metadata = {
@@ -37,6 +35,7 @@ export default async function ImprintPage(props: Readonly<ImprintPageProps>): Pr
 	const { params } = props;
 
 	const { locale } = await params;
+	assertValidLocale(locale);
 
 	setRequestLocale(locale);
 

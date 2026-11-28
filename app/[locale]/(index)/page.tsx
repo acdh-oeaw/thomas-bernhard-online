@@ -9,13 +9,9 @@ import { Link } from "#/components/link.tsx";
 import { Logo } from "#/components/logo.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getAlternates } from "#/lib/i18n/alternates.ts";
-import type { IntlLocale } from "#/lib/i18n/locales.ts";
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 
-interface IndexPageProps {
-	params: Promise<{
-		locale: IntlLocale;
-	}>;
-}
+type IndexPageProps = PageProps<"/[locale]">;
 
 export async function generateMetadata(
 	props: Readonly<IndexPageProps>,
@@ -24,6 +20,7 @@ export async function generateMetadata(
 	const { params } = props;
 
 	const { locale } = await params;
+	assertValidLocale(locale);
 	const _t = await getTranslations({ locale, namespace: "IndexPage" });
 
 	const metadata: Metadata = {
@@ -43,6 +40,7 @@ export default async function IndexPage(props: Readonly<IndexPageProps>): Promis
 	const { params } = props;
 
 	const { locale } = await params;
+	assertValidLocale(locale);
 
 	setRequestLocale(locale);
 

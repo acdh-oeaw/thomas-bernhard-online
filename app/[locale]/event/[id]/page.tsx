@@ -11,11 +11,7 @@ import { WorkLink } from "#/components/entity-links/work-link.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getEvent } from "#/lib/data.ts";
 import { getAlternates } from "#/lib/i18n/alternates.ts";
-import type { IntlLocale } from "#/lib/i18n/locales.ts";
-
-interface PageProps {
-	params: Promise<{ id: string; locale: IntlLocale }>;
-}
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 
 function People(
 	props: Readonly<{ values: ReadonlyArray<{ id?: string | null; name?: string | null }> }>,
@@ -47,10 +43,11 @@ function People(
 }
 
 export async function generateMetadata(
-	props: Readonly<PageProps>,
+	props: Readonly<PageProps<"/[locale]/event/[id]">>,
 	_parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { id, locale } = await props.params;
+	assertValidLocale(locale);
 	const event = await getEvent(id);
 
 	return {
@@ -59,8 +56,11 @@ export async function generateMetadata(
 	};
 }
 
-export default async function EventPage(props: Readonly<PageProps>): Promise<ReactNode> {
+export default async function EventPage(
+	props: Readonly<PageProps<"/[locale]/event/[id]">>,
+): Promise<ReactNode> {
 	const { id, locale } = await props.params;
+	assertValidLocale(locale);
 	setRequestLocale(locale);
 
 	const t = await getTranslations("WorkPage");

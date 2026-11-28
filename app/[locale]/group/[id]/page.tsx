@@ -7,17 +7,14 @@ import { RelatedActivities } from "#/app/[locale]/_components/related-activities
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getGroup } from "#/lib/data.ts";
 import { getAlternates } from "#/lib/i18n/alternates.ts";
-import type { IntlLocale } from "#/lib/i18n/locales.ts";
-
-interface PageProps {
-	params: Promise<{ id: string; locale: IntlLocale }>;
-}
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 
 export async function generateMetadata(
-	props: Readonly<PageProps>,
+	props: Readonly<PageProps<"/[locale]/group/[id]">>,
 	_parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { id, locale } = await props.params;
+	assertValidLocale(locale);
 	const group = await getGroup(id);
 
 	return {
@@ -26,8 +23,11 @@ export async function generateMetadata(
 	};
 }
 
-export default async function GroupPage(props: Readonly<PageProps>): Promise<ReactNode> {
+export default async function GroupPage(
+	props: Readonly<PageProps<"/[locale]/group/[id]">>,
+): Promise<ReactNode> {
 	const { id, locale } = await props.params;
+	assertValidLocale(locale);
 	setRequestLocale(locale);
 
 	const t = await getTranslations("WorkPage");

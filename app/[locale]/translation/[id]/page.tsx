@@ -11,17 +11,14 @@ import { MainContent } from "#/components/ui/main-content.tsx";
 import { getTranslation } from "#/lib/data.ts";
 import { formatDateRange } from "#/lib/date-range.ts";
 import { getAlternates } from "#/lib/i18n/alternates.ts";
-import type { IntlLocale } from "#/lib/i18n/locales.ts";
-
-interface PageProps {
-	params: Promise<{ id: string; locale: IntlLocale }>;
-}
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 
 export async function generateMetadata(
-	props: Readonly<PageProps>,
+	props: Readonly<PageProps<"/[locale]/translation/[id]">>,
 	_parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { id, locale } = await props.params;
+	assertValidLocale(locale);
 	const translation = await getTranslation(id);
 
 	return {
@@ -30,8 +27,11 @@ export async function generateMetadata(
 	};
 }
 
-export default async function TranslationPage(props: Readonly<PageProps>): Promise<ReactNode> {
+export default async function TranslationPage(
+	props: Readonly<PageProps<"/[locale]/translation/[id]">>,
+): Promise<ReactNode> {
 	const { id, locale } = await props.params;
+	assertValidLocale(locale);
 	setRequestLocale(locale);
 
 	const t = await getTranslations("WorkPage");

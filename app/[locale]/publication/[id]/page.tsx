@@ -9,15 +9,14 @@ import { LanguageLabel } from "#/components/language-label.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getManifestation } from "#/lib/data.ts";
 import { getAlternates } from "#/lib/i18n/alternates.ts";
-import type { IntlLocale } from "#/lib/i18n/locales.ts";
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 import { translationLabel } from "#/lib/translation-label.ts";
 
-interface PageProps {
-	params: Promise<{ id: string; locale: IntlLocale }>;
-}
-
-export async function generateMetadata(props: Readonly<PageProps>): Promise<Metadata> {
+export async function generateMetadata(
+	props: Readonly<PageProps<"/[locale]/publication/[id]">>,
+): Promise<Metadata> {
 	const { id, locale } = await props.params;
+	assertValidLocale(locale);
 	const publication = await getManifestation(id);
 
 	return {
@@ -26,8 +25,11 @@ export async function generateMetadata(props: Readonly<PageProps>): Promise<Meta
 	};
 }
 
-export default async function PublicationPage(props: Readonly<PageProps>): Promise<ReactNode> {
+export default async function PublicationPage(
+	props: Readonly<PageProps<"/[locale]/publication/[id]">>,
+): Promise<ReactNode> {
 	const { id, locale } = await props.params;
+	assertValidLocale(locale);
 	setRequestLocale(locale);
 	const t = await getTranslations("PublicationPage");
 	const tWork = await getTranslations("WorkPage");

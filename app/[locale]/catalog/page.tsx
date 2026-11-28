@@ -5,15 +5,11 @@ import type { ReactNode } from "react";
 import { NuqsProvider } from "#/app/[locale]/_components/nuqs-adapter.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getAlternates } from "#/lib/i18n/alternates.ts";
-import type { IntlLocale } from "#/lib/i18n/locales.ts";
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 
 import { CatalogView } from "./_components/catalog-view.tsx";
 
-interface CatalogPageProps {
-	params: Promise<{
-		locale: IntlLocale;
-	}>;
-}
+type CatalogPageProps = PageProps<"/[locale]/catalog">;
 
 export async function generateMetadata(
 	props: Readonly<CatalogPageProps>,
@@ -22,6 +18,7 @@ export async function generateMetadata(
 	const { params } = props;
 
 	const { locale } = await params;
+	assertValidLocale(locale);
 
 	const t = await getTranslations({ locale, namespace: "CatalogPage" });
 
@@ -35,6 +32,7 @@ export default async function CatalogPage(props: Readonly<CatalogPageProps>): Pr
 	const { params } = props;
 
 	const { locale } = await params;
+	assertValidLocale(locale);
 
 	setRequestLocale(locale);
 

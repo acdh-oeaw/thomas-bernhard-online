@@ -6,19 +6,16 @@ import { NuqsProvider } from "#/app/[locale]/_components/nuqs-adapter.tsx";
 import { UnifiedSearch } from "#/app/[locale]/_components/unified-search.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getAlternates } from "#/lib/i18n/alternates.ts";
-import type { IntlLocale } from "#/lib/i18n/locales.ts";
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 
-interface SearchPageProps {
-	params: Promise<{
-		locale: IntlLocale;
-	}>;
-}
+type SearchPageProps = PageProps<"/[locale]/search">;
 
 export async function generateMetadata(
 	props: Readonly<SearchPageProps>,
 	_parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { locale } = await props.params;
+	assertValidLocale(locale);
 
 	return {
 		title: "Search",
@@ -29,6 +26,7 @@ export async function generateMetadata(
 export default async function SearchPage(props: Readonly<SearchPageProps>): Promise<ReactNode> {
 	const { params } = props;
 	const { locale } = await params;
+	assertValidLocale(locale);
 
 	setRequestLocale(locale);
 

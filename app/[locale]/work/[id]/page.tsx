@@ -9,14 +9,9 @@ import { LanguageLabel } from "#/components/language-label.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getWork, getWorkWithRelations } from "#/lib/data.ts";
 import { getAlternates } from "#/lib/i18n/alternates.ts";
-import type { IntlLocale } from "#/lib/i18n/locales.ts";
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 
-interface WorkPageProps {
-	params: Promise<{
-		id: string;
-		locale: IntlLocale;
-	}>;
-}
+type WorkPageProps = PageProps<"/[locale]/work/[id]">;
 
 function MetadataSection(props: Readonly<{ title: string; children: ReactNode }>): ReactNode {
 	const { title, children } = props;
@@ -67,6 +62,7 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const { params } = props;
 	const { id, locale } = await params;
+	assertValidLocale(locale);
 
 	const t = await getTranslations("WorkPage");
 	const alternates = getAlternates(locale, `/work/${id}`);
@@ -88,6 +84,7 @@ export async function generateMetadata(
 export default async function WorkPage(props: Readonly<WorkPageProps>): Promise<ReactNode> {
 	const { params } = props;
 	const { id, locale } = await params;
+	assertValidLocale(locale);
 
 	setRequestLocale(locale);
 
