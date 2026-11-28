@@ -5,16 +5,15 @@ import { expect, test } from "#/e2e/lib/test.ts";
 import { defaultLocale } from "#/lib/i18n/locales.ts";
 
 test.describe("analytics service", () => {
-	// oxlint-disable-next-line playwright/no-skipped-test
-	test.skip(() => {
-		return env.NEXT_PUBLIC_MATOMO_BASE_URL == null || env.NEXT_PUBLIC_MATOMO_ID == null;
-	}, "Analytics service disabled.");
-
-	const baseUrl = String(
-		createUrl({ baseUrl: env.NEXT_PUBLIC_MATOMO_BASE_URL!, pathname: "/matomo.php?**" }),
-	);
-
 	test("should track page views", async ({ createIndexPage }) => {
+		const matomoBaseUrl = env.NEXT_PUBLIC_MATOMO_BASE_URL;
+		if (matomoBaseUrl == null || env.NEXT_PUBLIC_MATOMO_ID == null) {
+			// oxlint-disable-next-line playwright/no-skipped-test
+			test.skip(true, "Analytics service disabled.");
+			return;
+		}
+
+		const baseUrl = String(createUrl({ baseUrl: matomoBaseUrl, pathname: "/matomo.php?**" }));
 		const { indexPage, i18n } = await createIndexPage(defaultLocale);
 		const { page } = indexPage;
 

@@ -6,17 +6,16 @@ import { NuqsProvider } from "#/app/[locale]/_components/nuqs-adapter.tsx";
 import { WorkSearch } from "#/app/[locale]/_components/work-search.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getAlternates } from "#/lib/i18n/alternates.ts";
-import type { IntlLocale } from "#/lib/i18n/locales.ts";
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 
-interface WorksPageProps {
-	params: Promise<{ locale: IntlLocale }>;
-}
+type WorksPageProps = PageProps<"/[locale]/works">;
 
 export async function generateMetadata(
 	props: Readonly<WorksPageProps>,
 	_parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { locale } = await props.params;
+	assertValidLocale(locale);
 
 	return {
 		title: "Works",
@@ -26,6 +25,7 @@ export async function generateMetadata(
 
 export default async function WorksPage(props: Readonly<WorksPageProps>): Promise<ReactNode> {
 	const { locale } = await props.params;
+	assertValidLocale(locale);
 	setRequestLocale(locale);
 
 	const t = await getTranslations("SearchResults");

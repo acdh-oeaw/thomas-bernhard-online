@@ -2,7 +2,6 @@
 import { cn } from "@acdh-oeaw/style-variants";
 import type { Metadata, ResolvingMetadata } from "next";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
-import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { LocalizedStringProvider as Translations } from "react-aria-components/i18n";
 import { jsonLdScriptProps } from "react-schemaorg";
@@ -19,17 +18,13 @@ import { env } from "#/config/env.config.ts";
 import { AnalyticsScript } from "#/lib/analytics-script.tsx";
 import { ColorSchemeScript } from "#/lib/color-scheme-script.tsx";
 import * as fonts from "#/lib/fonts.ts";
-import { type IntlLocale, isValidLocale, locales } from "#/lib/i18n/locales.ts";
+import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
+import { locales, type IntlLocale } from "#/lib/i18n/locales.ts";
 import { getMetadata } from "#/lib/i18n/metadata.ts";
 
-interface LocaleLayoutProps {
-	children: ReactNode;
-	params: Promise<{
-		locale: IntlLocale;
-	}>;
-}
+type LocaleLayoutProps = LayoutProps<"/[locale]">;
 
-export function generateStaticParams(): Array<Awaited<LocaleLayoutProps["params"]>> {
+export function generateStaticParams(): Array<{ locale: IntlLocale }> {
 	return locales.map((locale) => {
 		return { locale };
 	});
@@ -42,6 +37,7 @@ export async function generateMetadata(
 	const { params } = props;
 
 	const { locale } = await params;
+	assertValidLocale(locale);
 	const meta = await getMetadata();
 
 	const metadata: Metadata = {
@@ -75,10 +71,7 @@ export default async function LocaleLayout(props: Readonly<LocaleLayoutProps>): 
 	const { children, params } = props;
 
 	const { locale } = await params;
-
-	if (!isValidLocale(locale)) {
-		notFound();
-	}
+	assertValidLocale(locale);
 
 	setRequestLocale(locale);
 
