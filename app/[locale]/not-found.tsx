@@ -1,25 +1,12 @@
-import type { Metadata, ResolvingMetadata } from "next";
+import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { MainContent } from "#/components/ui/main-content.tsx";
-import type { IntlLocale } from "#/lib/i18n/locales.ts";
 
-interface NotFoundPageProps {
-	params: Promise<{
-		locale: IntlLocale;
-	}>;
-}
-
-export async function generateMetadata(
-	props: Readonly<NotFoundPageProps>,
-	_parent: ResolvingMetadata,
-): Promise<Metadata> {
-	const { params } = props;
-
-	const { locale } = await params;
-	const t = await getTranslations({ locale, namespace: "NotFoundPage" });
+export async function generateMetadata(): Promise<Metadata> {
+	const t = await getTranslations("NotFoundPage");
 
 	const metadata: Metadata = {
 		title: t("meta.title"),
@@ -36,7 +23,7 @@ export async function generateMetadata(
 	return metadata;
 }
 
-export default function NotFoundPage(_props: Readonly<NotFoundPageProps>): ReactNode {
+export default function NotFoundPage(): ReactNode {
 	const t = useTranslations("NotFoundPage");
 
 	return (

@@ -1,41 +1,26 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { NuqsProvider } from "#/app/[locale]/_components/nuqs-adapter.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
-import { getAlternates } from "#/lib/i18n/alternates.ts";
-import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
 import { CatalogView } from "./_components/catalog-view.tsx";
 
-type CatalogPageProps = PageProps<"/[locale]/catalog">;
-
 export async function generateMetadata(
-	props: Readonly<CatalogPageProps>,
-	_parent: ResolvingMetadata,
+	_props: unknown,
+	parent: ResolvingMetadata,
 ): Promise<Metadata> {
-	const { params } = props;
-
-	const { locale } = await params;
-	assertValidLocale(locale);
-
-	const t = await getTranslations({ locale, namespace: "CatalogPage" });
+	const t = await getTranslations("CatalogPage");
 
 	return {
 		title: t("meta.title"),
-		alternates: getAlternates(locale, "/catalog"),
+		...(await getLocalizedMetadata("/catalog", parent)),
 	};
 }
 
-export default async function CatalogPage(props: Readonly<CatalogPageProps>): Promise<ReactNode> {
-	const { params } = props;
-
-	const { locale } = await params;
-	assertValidLocale(locale);
-
-	setRequestLocale(locale);
-
+export default async function CatalogPage(): Promise<ReactNode> {
 	const t = await getTranslations("CatalogPage");
 
 	return (

@@ -1,28 +1,18 @@
 import { ArrowRightIcon } from "lucide-react";
 import type { Metadata, ResolvingMetadata } from "next";
 import { useTranslations } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { Image } from "#/components/image.tsx";
 import { Link } from "#/components/link.tsx";
 import { Logo } from "#/components/logo.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
-import { getAlternates } from "#/lib/i18n/alternates.ts";
-import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
-
-type IndexPageProps = PageProps<"/[locale]">;
+import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
 export async function generateMetadata(
-	props: Readonly<IndexPageProps>,
-	_parent: ResolvingMetadata,
+	_props: unknown,
+	parent: ResolvingMetadata,
 ): Promise<Metadata> {
-	const { params } = props;
-
-	const { locale } = await params;
-	assertValidLocale(locale);
-	const _t = await getTranslations({ locale, namespace: "IndexPage" });
-
 	const metadata: Metadata = {
 		/**
 		 * Fall back to `title.default` from `layout.tsx`.
@@ -30,20 +20,13 @@ export async function generateMetadata(
 		 * @see https://nextjs.org/docs/app/api-reference/functions/generate-metadata#title
 		 */
 		// title: undefined,
-		alternates: getAlternates(locale, "/"),
+		...(await getLocalizedMetadata("/", parent)),
 	};
 
 	return metadata;
 }
 
-export default async function IndexPage(props: Readonly<IndexPageProps>): Promise<ReactNode> {
-	const { params } = props;
-
-	const { locale } = await params;
-	assertValidLocale(locale);
-
-	setRequestLocale(locale);
-
+export default function IndexPage(): ReactNode {
 	return (
 		<MainContent className="layout-grid content-start">
 			<HeroSection />

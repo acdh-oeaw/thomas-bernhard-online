@@ -1,5 +1,5 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -10,8 +10,7 @@ import { TBNavLink } from "#/components/entity-links/tb-nav-link.tsx";
 import { WorkLink } from "#/components/entity-links/work-link.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getEvent } from "#/lib/data.ts";
-import { getAlternates } from "#/lib/i18n/alternates.ts";
-import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
 function People(
 	props: Readonly<{ values: ReadonlyArray<{ id?: string | null; name?: string | null }> }>,
@@ -44,24 +43,21 @@ function People(
 
 export async function generateMetadata(
 	props: Readonly<PageProps<"/[locale]/event/[id]">>,
-	_parent: ResolvingMetadata,
+	parent: ResolvingMetadata,
 ): Promise<Metadata> {
-	const { id, locale } = await props.params;
-	assertValidLocale(locale);
+	const { id } = await props.params;
 	const event = await getEvent(id);
 
 	return {
 		title: event?.title ?? "Event",
-		alternates: getAlternates(locale, `/event/${id}`),
+		...(await getLocalizedMetadata(`/event/${id}`, parent)),
 	};
 }
 
 export default async function EventPage(
 	props: Readonly<PageProps<"/[locale]/event/[id]">>,
 ): Promise<ReactNode> {
-	const { id, locale } = await props.params;
-	assertValidLocale(locale);
-	setRequestLocale(locale);
+	const { id } = await props.params;
 
 	const t = await getTranslations("WorkPage");
 	const tCard = await getTranslations("ResultCard");

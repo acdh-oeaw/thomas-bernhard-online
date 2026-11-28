@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import type { Metadata, ResolvingMetadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -8,29 +8,27 @@ import { TBNavLink } from "#/components/entity-links/tb-nav-link.tsx";
 import { LanguageLabel } from "#/components/language-label.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getManifestation } from "#/lib/data.ts";
-import { getAlternates } from "#/lib/i18n/alternates.ts";
-import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 import { translationLabel } from "#/lib/translation-label.ts";
 
 export async function generateMetadata(
 	props: Readonly<PageProps<"/[locale]/publication/[id]">>,
+	parent: ResolvingMetadata,
 ): Promise<Metadata> {
-	const { id, locale } = await props.params;
-	assertValidLocale(locale);
+	const { id } = await props.params;
 	const publication = await getManifestation(id);
 
 	return {
 		title: publication?.title,
-		alternates: getAlternates(locale, `/publication/${id}`),
+		...(await getLocalizedMetadata(`/publication/${id}`, parent)),
 	};
 }
 
 export default async function PublicationPage(
 	props: Readonly<PageProps<"/[locale]/publication/[id]">>,
 ): Promise<ReactNode> {
-	const { id, locale } = await props.params;
-	assertValidLocale(locale);
-	setRequestLocale(locale);
+	const { id } = await props.params;
+
 	const t = await getTranslations("PublicationPage");
 	const tWork = await getTranslations("WorkPage");
 	const publication = await getManifestation(id);

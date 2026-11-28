@@ -1,34 +1,30 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { RelatedActivities } from "#/app/[locale]/_components/related-activities.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getGroup } from "#/lib/data.ts";
-import { getAlternates } from "#/lib/i18n/alternates.ts";
-import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
 export async function generateMetadata(
 	props: Readonly<PageProps<"/[locale]/group/[id]">>,
-	_parent: ResolvingMetadata,
+	parent: ResolvingMetadata,
 ): Promise<Metadata> {
-	const { id, locale } = await props.params;
-	assertValidLocale(locale);
+	const { id } = await props.params;
 	const group = await getGroup(id);
 
 	return {
 		title: group?.name ?? "Group",
-		alternates: getAlternates(locale, `/group/${id}`),
+		...(await getLocalizedMetadata(`/group/${id}`, parent)),
 	};
 }
 
 export default async function GroupPage(
 	props: Readonly<PageProps<"/[locale]/group/[id]">>,
 ): Promise<ReactNode> {
-	const { id, locale } = await props.params;
-	assertValidLocale(locale);
-	setRequestLocale(locale);
+	const { id } = await props.params;
 
 	const t = await getTranslations("WorkPage");
 	const tField = await getTranslations("Collection.field");

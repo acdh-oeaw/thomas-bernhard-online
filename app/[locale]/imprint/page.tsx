@@ -1,43 +1,31 @@
 import { createUrl, createUrlSearchParams, request } from "@acdh-oeaw/lib";
 import type { Metadata, ResolvingMetadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { env } from "#/config/env.config.ts";
-import { getAlternates } from "#/lib/i18n/alternates.ts";
-import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 import type { IntlLocale } from "#/lib/i18n/locales.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 import { isHttpError } from "#/lib/server/errors.ts";
 
-type ImprintPageProps = PageProps<"/[locale]/imprint">;
-
 export async function generateMetadata(
-	props: Readonly<ImprintPageProps>,
-	_parent: ResolvingMetadata,
+	_props: unknown,
+	parent: ResolvingMetadata,
 ): Promise<Metadata> {
-	const { params } = props;
-
-	const { locale } = await params;
-	assertValidLocale(locale);
-	const t = await getTranslations({ locale, namespace: "ImprintPage" });
+	const t = await getTranslations("ImprintPage");
 
 	const metadata: Metadata = {
 		title: t("meta.title"),
-		alternates: getAlternates(locale, "/imprint"),
+		...(await getLocalizedMetadata("/imprint", parent)),
 	};
 
 	return metadata;
 }
 
-export default async function ImprintPage(props: Readonly<ImprintPageProps>): Promise<ReactNode> {
-	const { params } = props;
-
-	const { locale } = await params;
-	assertValidLocale(locale);
-
-	setRequestLocale(locale);
+export default async function ImprintPage(): Promise<ReactNode> {
+	const locale = await getLocale();
 
 	const t = await getTranslations("ImprintPage");
 

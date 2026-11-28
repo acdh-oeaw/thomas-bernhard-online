@@ -1,5 +1,5 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -8,8 +8,7 @@ import { TBNavLink } from "#/components/entity-links/tb-nav-link.tsx";
 import { LanguageLabel } from "#/components/language-label.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getWork, getWorkWithRelations } from "#/lib/data.ts";
-import { getAlternates } from "#/lib/i18n/alternates.ts";
-import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
 type WorkPageProps = PageProps<"/[locale]/work/[id]">;
 
@@ -58,35 +57,29 @@ function RelatedEntities(
 
 export async function generateMetadata(
 	props: Readonly<WorkPageProps>,
-	_parent: ResolvingMetadata,
+	parent: ResolvingMetadata,
 ): Promise<Metadata> {
-	const { params } = props;
-	const { id, locale } = await params;
-	assertValidLocale(locale);
+	const { id } = await props.params;
 
 	const t = await getTranslations("WorkPage");
-	const alternates = getAlternates(locale, `/work/${id}`);
+	const localizedMetadata = await getLocalizedMetadata(`/work/${id}`, parent);
 	try {
 		const document = await getWork(id);
 
 		return {
 			title: document?.title ?? t("default-title"),
-			alternates,
+			...localizedMetadata,
 		};
 	} catch {
 		return {
 			title: t("default-title"),
-			alternates,
+			...localizedMetadata,
 		};
 	}
 }
 
 export default async function WorkPage(props: Readonly<WorkPageProps>): Promise<ReactNode> {
-	const { params } = props;
-	const { id, locale } = await params;
-	assertValidLocale(locale);
-
-	setRequestLocale(locale);
+	const { id } = await props.params;
 
 	const t = await getTranslations("WorkPage");
 	// Reusable, collection-specific field labels.

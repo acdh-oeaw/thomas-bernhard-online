@@ -1,5 +1,5 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -10,29 +10,26 @@ import { LanguageLabel } from "#/components/language-label.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getTranslation } from "#/lib/data.ts";
 import { formatDateRange } from "#/lib/date-range.ts";
-import { getAlternates } from "#/lib/i18n/alternates.ts";
-import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
 export async function generateMetadata(
 	props: Readonly<PageProps<"/[locale]/translation/[id]">>,
-	_parent: ResolvingMetadata,
+	parent: ResolvingMetadata,
 ): Promise<Metadata> {
-	const { id, locale } = await props.params;
-	assertValidLocale(locale);
+	const { id } = await props.params;
 	const translation = await getTranslation(id);
 
 	return {
 		title: translation?.title ?? "Translation",
-		alternates: getAlternates(locale, `/translation/${id}`),
+		...(await getLocalizedMetadata(`/translation/${id}`, parent)),
 	};
 }
 
 export default async function TranslationPage(
 	props: Readonly<PageProps<"/[locale]/translation/[id]">>,
 ): Promise<ReactNode> {
-	const { id, locale } = await props.params;
-	assertValidLocale(locale);
-	setRequestLocale(locale);
+	const { id } = await props.params;
+	const locale = await getLocale();
 
 	const t = await getTranslations("WorkPage");
 	let translation: Awaited<ReturnType<typeof getTranslation>> = null;

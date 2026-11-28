@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, ResolvingMetadata } from "next";
+import { getLocale } from "next-intl/server";
 
-import { type IntlLocale, locales } from "#/lib/i18n/locales.ts";
+import { locales } from "#/lib/i18n/locales.ts";
 import { getPathname } from "#/lib/navigation/navigation.ts";
 
 /**
@@ -16,13 +17,22 @@ import { getPathname } from "#/lib/navigation/navigation.ts";
  *
  * @see https://nextjs.org/docs/app/api-reference/functions/generate-metadata#alternates
  */
-export function getAlternates(locale: IntlLocale, pathname: string): Metadata["alternates"] {
+export async function getLocalizedMetadata(
+	pathname: string,
+	parent: ResolvingMetadata,
+): Promise<Pick<Metadata, "alternates" | "openGraph">> {
+	const locale = await getLocale();
+	const canonical = getPathname({ href: { pathname }, locale });
+	const { openGraph } = await parent;
 	return {
-		canonical: getPathname({ href: { pathname }, locale }),
-		languages: Object.fromEntries(
-			locales.map((locale) => {
-				return [locale, getPathname({ href: { pathname }, locale })];
-			}),
-		),
+		alternates: {
+			canonical,
+			languages: Object.fromEntries(
+				locales.map((locale) => {
+					return [locale, getPathname({ href: { pathname }, locale })];
+				}),
+			),
+		},
+		openGraph: { ...openGraph, url: canonical },
 	};
 }
