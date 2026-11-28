@@ -1,7 +1,9 @@
+import "#/styles/index.css";
+
 // import { pick } from "@acdh-oeaw/lib";
 import { cn } from "@acdh-oeaw/style-variants";
-import type { Metadata, ResolvingMetadata } from "next";
-import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import type { Metadata, Viewport } from "next";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import { LocalizedStringProvider as Translations } from "react-aria-components/i18n";
 import { jsonLdScriptProps } from "react-schemaorg";
@@ -18,9 +20,14 @@ import { env } from "#/config/env.config.ts";
 import { AnalyticsScript } from "#/lib/analytics-script.tsx";
 import { ColorSchemeScript } from "#/lib/color-scheme-script.tsx";
 import * as fonts from "#/lib/fonts.ts";
-import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
 import { locales, type IntlLocale } from "#/lib/i18n/locales.ts";
 import { getMetadata } from "#/lib/i18n/metadata.ts";
+
+export const viewport: Viewport = {
+	colorScheme: "light dark",
+	initialScale: 1,
+	width: "device-width",
+};
 
 type LocaleLayoutProps = LayoutProps<"/[locale]">;
 
@@ -30,17 +37,12 @@ export function generateStaticParams(): Array<{ locale: IntlLocale }> {
 	});
 }
 
-export async function generateMetadata(
-	props: Omit<Readonly<LocaleLayoutProps>, "children">,
-	_parent: ResolvingMetadata,
-): Promise<Metadata> {
-	const { params } = props;
-
-	const { locale } = await params;
-	assertValidLocale(locale);
+export async function generateMetadata(): Promise<Metadata> {
+	const locale = await getLocale();
 	const meta = await getMetadata();
 
 	const metadata: Metadata = {
+		metadataBase: new URL(env.NEXT_PUBLIC_APP_BASE_URL),
 		title: {
 			default: meta.title,
 			template: ["%s", meta.title].join(" | "),
@@ -49,7 +51,6 @@ export async function generateMetadata(
 		openGraph: {
 			title: meta.title,
 			description: meta.description,
-			url: "./",
 			siteName: meta.title,
 			locale,
 			type: "website",
@@ -68,12 +69,8 @@ export async function generateMetadata(
 }
 
 export default async function LocaleLayout(props: Readonly<LocaleLayoutProps>): Promise<ReactNode> {
-	const { children, params } = props;
-
-	const { locale } = await params;
-	assertValidLocale(locale);
-
-	setRequestLocale(locale);
+	const { children } = props;
+	const locale = await getLocale();
 
 	const t = await getTranslations("LocaleLayout");
 	const meta = await getMetadata();

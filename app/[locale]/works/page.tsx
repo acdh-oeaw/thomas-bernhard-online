@@ -1,33 +1,23 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
 import { NuqsProvider } from "#/app/[locale]/_components/nuqs-adapter.tsx";
 import { WorkSearch } from "#/app/[locale]/_components/work-search.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
-import { getAlternates } from "#/lib/i18n/alternates.ts";
-import { assertValidLocale } from "#/lib/i18n/assert-valid-locale.ts";
-
-type WorksPageProps = PageProps<"/[locale]/works">;
+import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
 export async function generateMetadata(
-	props: Readonly<WorksPageProps>,
-	_parent: ResolvingMetadata,
+	_props: unknown,
+	parent: ResolvingMetadata,
 ): Promise<Metadata> {
-	const { locale } = await props.params;
-	assertValidLocale(locale);
-
 	return {
 		title: "Works",
-		alternates: getAlternates(locale, "/works"),
+		...(await getLocalizedMetadata("/works", parent)),
 	};
 }
 
-export default async function WorksPage(props: Readonly<WorksPageProps>): Promise<ReactNode> {
-	const { locale } = await props.params;
-	assertValidLocale(locale);
-	setRequestLocale(locale);
-
+export default async function WorksPage(): Promise<ReactNode> {
 	const t = await getTranslations("SearchResults");
 
 	return (
