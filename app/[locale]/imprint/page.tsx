@@ -10,8 +10,10 @@ import type { IntlLocale } from "#/lib/i18n/locales.ts";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 import { isHttpError } from "#/lib/server/errors.ts";
 
+type ImprintPageProps = PageProps<"/[locale]/imprint">;
+
 export async function generateMetadata(
-	_props: Readonly<PageProps<"/[locale]/imprint">>,
+	_props: Readonly<ImprintPageProps>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const t = await getTranslations("ImprintPage");

@@ -8,8 +8,10 @@ import { MainContent } from "#/components/ui/main-content.tsx";
 import { getGroup } from "#/lib/data.ts";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
+type GroupPageProps = PageProps<"/[locale]/group/[id]">;
+
 export async function generateMetadata(
-	props: Readonly<PageProps<"/[locale]/group/[id]">>,
+	props: Readonly<GroupPageProps>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { id } = await props.params;
@@ -21,9 +23,7 @@ export async function generateMetadata(
 	};
 }
 
-export default async function GroupPage(
-	props: Readonly<PageProps<"/[locale]/group/[id]">>,
-): Promise<ReactNode> {
+export default async function GroupPage(props: Readonly<GroupPageProps>): Promise<ReactNode> {
 	const { id } = await props.params;
 
 	const t = await getTranslations("WorkPage");

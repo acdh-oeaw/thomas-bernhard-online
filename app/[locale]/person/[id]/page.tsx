@@ -9,8 +9,10 @@ import { MainContent } from "#/components/ui/main-content.tsx";
 import { getPerson } from "#/lib/data.ts";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
+type PersonPageProps = PageProps<"/[locale]/person/[id]">;
+
 export async function generateMetadata(
-	props: Readonly<PageProps<"/[locale]/person/[id]">>,
+	props: Readonly<PersonPageProps>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { id } = await props.params;
@@ -22,9 +24,7 @@ export async function generateMetadata(
 	};
 }
 
-export default async function PersonPage(
-	props: Readonly<PageProps<"/[locale]/person/[id]">>,
-): Promise<ReactNode> {
+export default async function PersonPage(props: Readonly<PersonPageProps>): Promise<ReactNode> {
 	const { id } = await props.params;
 
 	const t = await getTranslations("WorkPage");

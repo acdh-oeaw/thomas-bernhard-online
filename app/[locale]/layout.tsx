@@ -23,6 +23,8 @@ import * as fonts from "#/lib/fonts.ts";
 import { locales, type IntlLocale } from "#/lib/i18n/locales.ts";
 import { getMetadata } from "#/lib/i18n/metadata.ts";
 
+type LocaleLayoutProps = LayoutProps<"/[locale]">;
+
 export const viewport: Viewport = {
 	colorScheme: "light dark",
 	initialScale: 1,
@@ -66,9 +68,7 @@ export async function generateMetadata(): Promise<Metadata> {
 	return metadata;
 }
 
-export default async function LocaleLayout(
-	props: Readonly<LayoutProps<"/[locale]">>,
-): Promise<ReactNode> {
+export default async function LocaleLayout(props: Readonly<LocaleLayoutProps>): Promise<ReactNode> {
 	const { children } = props;
 	const locale = await getLocale();
 

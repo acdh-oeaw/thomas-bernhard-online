@@ -7,8 +7,10 @@ import { WorkSearch } from "#/app/[locale]/_components/work-search.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
+type WorksPageProps = PageProps<"/[locale]/works">;
+
 export async function generateMetadata(
-	_props: Readonly<PageProps<"/[locale]/works">>,
+	_props: Readonly<WorksPageProps>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	return {

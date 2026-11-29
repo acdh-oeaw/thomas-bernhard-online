@@ -11,8 +11,10 @@ import { getManifestation } from "#/lib/data.ts";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 import { translationLabel } from "#/lib/translation-label.ts";
 
+type PublicationPageProps = PageProps<"/[locale]/publication/[id]">;
+
 export async function generateMetadata(
-	props: Readonly<PageProps<"/[locale]/publication/[id]">>,
+	props: Readonly<PublicationPageProps>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { id } = await props.params;
@@ -25,7 +27,7 @@ export async function generateMetadata(
 }
 
 export default async function PublicationPage(
-	props: Readonly<PageProps<"/[locale]/publication/[id]">>,
+	props: Readonly<PublicationPageProps>,
 ): Promise<ReactNode> {
 	const { id } = await props.params;
 

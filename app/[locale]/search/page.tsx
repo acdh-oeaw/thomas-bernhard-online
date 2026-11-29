@@ -7,8 +7,10 @@ import { UnifiedSearch } from "#/app/[locale]/_components/unified-search.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
+type SearchPageProps = PageProps<"/[locale]/search">;
+
 export async function generateMetadata(
-	_props: Readonly<PageProps<"/[locale]/search">>,
+	_props: Readonly<SearchPageProps>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	return {
