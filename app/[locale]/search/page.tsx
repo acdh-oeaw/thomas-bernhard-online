@@ -8,7 +8,7 @@ import { MainContent } from "#/components/ui/main-content.tsx";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
 export async function generateMetadata(
-	_props: unknown,
+	_props: Readonly<PageProps<"/[locale]/search">>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	return {

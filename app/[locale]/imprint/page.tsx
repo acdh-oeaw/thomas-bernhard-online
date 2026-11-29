@@ -11,7 +11,7 @@ import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 import { isHttpError } from "#/lib/server/errors.ts";
 
 export async function generateMetadata(
-	_props: unknown,
+	_props: Readonly<PageProps<"/[locale]/imprint">>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const t = await getTranslations("ImprintPage");

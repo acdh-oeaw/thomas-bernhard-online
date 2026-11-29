@@ -29,8 +29,6 @@ export const viewport: Viewport = {
 	width: "device-width",
 };
 
-type LocaleLayoutProps = LayoutProps<"/[locale]">;
-
 export function generateStaticParams(): Array<{ locale: IntlLocale }> {
 	return locales.map((locale) => {
 		return { locale };
@@ -68,7 +66,9 @@ export async function generateMetadata(): Promise<Metadata> {
 	return metadata;
 }
 
-export default async function LocaleLayout(props: Readonly<LocaleLayoutProps>): Promise<ReactNode> {
+export default async function LocaleLayout(
+	props: Readonly<LayoutProps<"/[locale]">>,
+): Promise<ReactNode> {
 	const { children } = props;
 	const locale = await getLocale();
 
