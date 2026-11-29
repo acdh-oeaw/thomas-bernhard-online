@@ -10,8 +10,6 @@ import { MainContent } from "#/components/ui/main-content.tsx";
 import { getWork, getWorkWithRelations } from "#/lib/data.ts";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
-type WorkPageProps = PageProps<"/[locale]/work/[id]">;
-
 function MetadataSection(props: Readonly<{ title: string; children: ReactNode }>): ReactNode {
 	const { title, children } = props;
 
@@ -56,7 +54,7 @@ function RelatedEntities(
 }
 
 export async function generateMetadata(
-	props: Readonly<WorkPageProps>,
+	props: Readonly<PageProps<"/[locale]/work/[id]">>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { id } = await props.params;
@@ -78,7 +76,9 @@ export async function generateMetadata(
 	}
 }
 
-export default async function WorkPage(props: Readonly<WorkPageProps>): Promise<ReactNode> {
+export default async function WorkPage(
+	props: Readonly<PageProps<"/[locale]/work/[id]">>,
+): Promise<ReactNode> {
 	const { id } = await props.params;
 
 	const t = await getTranslations("WorkPage");

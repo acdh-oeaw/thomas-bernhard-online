@@ -9,7 +9,7 @@ import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 import { CatalogView } from "./_components/catalog-view.tsx";
 
 export async function generateMetadata(
-	_props: unknown,
+	_props: Readonly<PageProps<"/[locale]/catalog">>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const t = await getTranslations("CatalogPage");
