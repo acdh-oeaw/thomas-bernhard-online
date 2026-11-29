@@ -12,6 +12,8 @@ import { MainContent } from "#/components/ui/main-content.tsx";
 import { getEvent } from "#/lib/data.ts";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
+type EventPageProps = PageProps<"/[locale]/event/[id]">;
+
 function People(
 	props: Readonly<{ values: ReadonlyArray<{ id?: string | null; name?: string | null }> }>,
 ): ReactNode {
@@ -42,7 +44,7 @@ function People(
 }
 
 export async function generateMetadata(
-	props: Readonly<PageProps<"/[locale]/event/[id]">>,
+	props: Readonly<EventPageProps>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { id } = await props.params;
@@ -54,9 +56,7 @@ export async function generateMetadata(
 	};
 }
 
-export default async function EventPage(
-	props: Readonly<PageProps<"/[locale]/event/[id]">>,
-): Promise<ReactNode> {
+export default async function EventPage(props: Readonly<EventPageProps>): Promise<ReactNode> {
 	const { id } = await props.params;
 
 	const t = await getTranslations("WorkPage");

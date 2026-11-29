@@ -12,8 +12,10 @@ import { getTranslation } from "#/lib/data.ts";
 import { formatDateRange } from "#/lib/date-range.ts";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
+type TranslationPageProps = PageProps<"/[locale]/translation/[id]">;
+
 export async function generateMetadata(
-	props: Readonly<PageProps<"/[locale]/translation/[id]">>,
+	props: Readonly<TranslationPageProps>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { id } = await props.params;
@@ -26,7 +28,7 @@ export async function generateMetadata(
 }
 
 export default async function TranslationPage(
-	props: Readonly<PageProps<"/[locale]/translation/[id]">>,
+	props: Readonly<TranslationPageProps>,
 ): Promise<ReactNode> {
 	const { id } = await props.params;
 	const locale = await getLocale();

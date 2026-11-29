@@ -8,8 +8,10 @@ import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
 import { CatalogView } from "./_components/catalog-view.tsx";
 
+type CatalogPageProps = PageProps<"/[locale]/catalog">;
+
 export async function generateMetadata(
-	_props: Readonly<PageProps<"/[locale]/catalog">>,
+	_props: Readonly<CatalogPageProps>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const t = await getTranslations("CatalogPage");

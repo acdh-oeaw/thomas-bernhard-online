@@ -12,6 +12,8 @@ import { MainContent } from "#/components/ui/main-content.tsx";
 import { getPerformance } from "#/lib/data.ts";
 import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 
+type PerformancePageProps = PageProps<"/[locale]/performance/[id]">;
+
 function People(
 	props: Readonly<{ values: ReadonlyArray<{ id?: string | null; name?: string | null }> }>,
 ): ReactNode {
@@ -42,7 +44,7 @@ function People(
 }
 
 export async function generateMetadata(
-	props: Readonly<PageProps<"/[locale]/performance/[id]">>,
+	props: Readonly<PerformancePageProps>,
 	parent: ResolvingMetadata,
 ): Promise<Metadata> {
 	const { id } = await props.params;
@@ -55,7 +57,7 @@ export async function generateMetadata(
 }
 
 export default async function PerformancePage(
-	props: Readonly<PageProps<"/[locale]/performance/[id]">>,
+	props: Readonly<PerformancePageProps>,
 ): Promise<ReactNode> {
 	const { id } = await props.params;
 
