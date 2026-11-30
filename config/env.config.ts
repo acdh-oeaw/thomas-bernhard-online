@@ -22,7 +22,7 @@ export const env = createEnv({
 		},
 		private(environment) {
 			const schema = v.object({
-				BUILD_MODE: v.optional(v.picklist(["export", "standalone"])),
+				BUILD_MODE: v.optional(v.picklist(["standalone"])),
 				BUNDLE_ANALYZER: v.optional(v.picklist(["disabled", "enabled"]), "disabled"),
 				CI: v.optional(v.pipe(v.unknown(), v.transform(Boolean), v.boolean())),
 				NEXT_RUNTIME: v.optional(v.picklist(["edge", "nodejs"])),
