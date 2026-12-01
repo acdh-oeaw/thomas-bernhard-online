@@ -10,7 +10,7 @@ import { TBNavLink } from "#/components/entity-links/tb-nav-link.tsx";
 import { WorkLink } from "#/components/entity-links/work-link.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getPerformance } from "#/lib/data.ts";
-import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
 
 type PerformancePageProps = PageProps<"/[locale]/performance/[id]">;
 

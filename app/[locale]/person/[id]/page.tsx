@@ -7,7 +7,7 @@ import { TBNavLink } from "#/components/entity-links/tb-nav-link.tsx";
 import { TranslationOfWork } from "#/components/translation-of-work.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getPerson } from "#/lib/data.ts";
-import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
 
 type PersonPageProps = PageProps<"/[locale]/person/[id]">;
 

@@ -7,7 +7,7 @@ import { Image } from "#/components/image.tsx";
 import { Link } from "#/components/link.tsx";
 import { Logo } from "#/components/logo.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
-import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
 
 type IndexPageProps = PageProps<"/[locale]">;
 

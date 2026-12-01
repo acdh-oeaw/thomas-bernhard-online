@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { RelatedActivities } from "#/app/[locale]/_components/related-activities.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getGroup } from "#/lib/data.ts";
-import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
 
 type GroupPageProps = PageProps<"/[locale]/group/[id]">;
 

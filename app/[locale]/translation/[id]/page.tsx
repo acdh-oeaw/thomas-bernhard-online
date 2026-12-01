@@ -10,7 +10,7 @@ import { LanguageLabel } from "#/components/language-label.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getTranslation } from "#/lib/data.ts";
 import { formatDateRange } from "#/lib/date-range.ts";
-import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
 
 type TranslationPageProps = PageProps<"/[locale]/translation/[id]">;
 
