@@ -1,17 +1,14 @@
 import type { ReactNode } from "react";
 
+import { ColorSchemeScriptClient } from "#/lib/color-scheme-script.client.tsx";
+
 const dataAttribute = "uiColorScheme";
 const storageKey = "ui-color-scheme";
 
 export function ColorSchemeScript(): ReactNode {
 	return (
-		<script
-			// oxlint-disable-next-line react/no-danger
-			dangerouslySetInnerHTML={{
-				__html: `(${String(createColorSchemeScript)})("${dataAttribute}", "${storageKey}");`,
-			}}
-			defer={true}
-			id="color-scheme-script"
+		<ColorSchemeScriptClient
+			script={`(${String(createColorSchemeScript)})("${dataAttribute}", "${storageKey}");`}
 		/>
 	);
 }
