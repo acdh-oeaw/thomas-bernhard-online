@@ -2,13 +2,16 @@
 
 import { type ComponentProps, type ReactNode, Suspense } from "react";
 
-import { ColorSchemeSelect as ColorSchemeSelectClient } from "#/app/[locale]/_components/color-scheme-select.client.tsx";
+import {
+	ColorSchemeSelect as ColorSchemeSelectClient,
+	ColorSchemeSelectPlaceholder,
+} from "#/app/[locale]/_components/color-scheme-select.client.tsx";
 
 export function ColorSchemeSelect(
 	props: Readonly<ComponentProps<typeof ColorSchemeSelectClient>>,
 ): ReactNode {
 	return (
-		<Suspense fallback={<div className="size-10" />}>
+		<Suspense fallback={<ColorSchemeSelectPlaceholder />}>
 			<ColorSchemeSelectClient {...props} />
 		</Suspense>
 	);
