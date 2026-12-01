@@ -1,8 +1,8 @@
 import "client-only";
 
-import { assert } from "@acdh-oeaw/lib";
 import { useLocale } from "next-intl";
-import { useLayoutEffect, useSyncExternalStore } from "react";
+import { use, useLayoutEffect, useSyncExternalStore } from "react";
+import { browser } from "react-dom";
 
 import type { ColorScheme, ColorSchemeState } from "#/lib/color-scheme-script.tsx";
 
@@ -12,12 +12,8 @@ interface UseColorSchemeReturnValue {
 }
 
 export function useColorScheme(): UseColorSchemeReturnValue {
-	/**
-	 * Throws on server and delegates to nearest suspense boundary, re-tries rendering on client. .
-	 *
-	 * @see https://react.dev/reference/react/Suspense#providing-a-fallback-for-server-errors-and-client-only-content
-	 */
-	assert(typeof document !== "undefined");
+	/** Suspends to the nearest suspense boundary on the server, and renders in the browser only. */
+	use(browser("The color scheme is read from `localStorage` and `matchMedia`."));
 
 	const locale = useLocale();
 

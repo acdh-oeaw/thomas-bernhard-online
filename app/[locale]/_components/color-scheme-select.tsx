@@ -1,20 +1,15 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import type { ReactNode } from "react";
+import { type ComponentProps, type ReactNode, Suspense } from "react";
 
-export const ColorSchemeSelect = dynamic(
-	() => {
-		return import("#/app/[locale]/_components/color-scheme-select.client.tsx").then((module) => {
-			return { default: module.ColorSchemeSelect };
-		});
-	},
-	{
-		loading: ColorSchemeSelectLoadingIndicator,
-		ssr: false,
-	},
-);
+import { ColorSchemeSelect as ColorSchemeSelectClient } from "#/app/[locale]/_components/color-scheme-select.client.tsx";
 
-function ColorSchemeSelectLoadingIndicator(): ReactNode {
-	return <div className="size-10" />;
+export function ColorSchemeSelect(
+	props: Readonly<ComponentProps<typeof ColorSchemeSelectClient>>,
+): ReactNode {
+	return (
+		<Suspense fallback={<div className="size-10" />}>
+			<ColorSchemeSelectClient {...props} />
+		</Suspense>
+	);
 }
