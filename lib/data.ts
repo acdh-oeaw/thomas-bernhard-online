@@ -158,7 +158,10 @@ export type ManifestationWithRelations = DocumentWithJoins<
 	},
 	{
 		contained_translations: Array<
-			DocumentWithJoins<Translation, { work: Pick<Work, "id" | "title"> }>
+			DocumentWithJoins<
+				Translation,
+				{ work: Pick<Work, "id" | "title">; authors: Array<Pick<Person, "id" | "name">> }
+			>
 		>;
 	}
 >;
@@ -419,6 +422,10 @@ const translationIncludeFields = [
 const translationJoinFilter = leftJoinFilter(["publication", "work"]);
 
 const publicationWorkJoin = defineJoin("work", ["id", "title"]).clause;
+const publicationTranslatorJoin = defineJoin("person", ["id", "name"], {
+	alias: "authors",
+	strategy: "nest_array",
+}).clause;
 
 const searchWorkLabelJoin = defineJoin("work", ["title", "year"]).clause;
 // The deployed backend requires joined sorting for limits to apply; use stable label order.
@@ -1000,8 +1007,8 @@ export async function getGroup(
 	return response.hits?.[0]?.document ?? null;
 }
 
-/** Returns a publication with its translations, including publications with no translations. */
-export async function getManifestation(
+/** Returns a publication with its translations, works, and translators under `authors`. */
+export async function getPublication(
 	id: string,
 	options?: SearchOptions,
 ): Promise<ManifestationWithRelations | null> {
@@ -1009,7 +1016,7 @@ export async function getManifestation(
 		"publication",
 		{
 			filter_by: `id:=${filterString(id)}`,
-			include_fields: `*,${defineJoin("translation", `*,${publicationWorkJoin}`, { alias: "contained_translations", strategy: "nest_array" }).clause},${defineJoin("group", "*", { alias: "publisher_group" }).clause}`,
+			include_fields: `*,${defineJoin("translation", `*,${publicationWorkJoin},${publicationTranslatorJoin}`, { alias: "contained_translations", strategy: "nest_array" }).clause},${defineJoin("group", "*", { alias: "publisher_group" }).clause}`,
 			per_page: 1,
 		},
 		options,

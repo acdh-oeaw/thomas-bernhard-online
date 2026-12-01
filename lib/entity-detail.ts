@@ -3,9 +3,9 @@ import { cache } from "react";
 import {
 	getEvent,
 	getGroup,
-	getManifestation,
 	getPerformance,
 	getPerson,
+	getPublication,
 	getTranslation,
 	getWorkWithRelations,
 } from "#/lib/data.ts";
@@ -13,7 +13,7 @@ import {
 const loaders = {
 	work: getWorkWithRelations,
 	translation: getTranslation,
-	publication: getManifestation,
+	publication: getPublication,
 	performance: getPerformance,
 	event: getEvent,
 	person: getPerson,

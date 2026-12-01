@@ -1,6 +1,6 @@
 import type { Metadata, ResolvingMetadata } from "next";
-import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { DateRange } from "#/components/date-range.tsx";
@@ -10,6 +10,7 @@ import { LanguageLabel } from "#/components/language-label.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import type { Person, RelatedPoster } from "#/lib/data.ts";
 import { type DetailEntityType, type EntityDetail, getEntityDetail } from "#/lib/entity-detail.ts";
+import { formatDateRange } from "#/lib/formatting/date-range.ts";
 import { translationLabel } from "#/lib/formatting/translation-label.ts";
 import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
 
@@ -26,6 +27,7 @@ interface RelatedEntity {
 	label: string;
 	href?: string;
 	description?: ReactNode;
+	inlineDescription?: boolean;
 }
 interface RelationList {
 	label: string;
@@ -95,7 +97,14 @@ export function EntityDetailLayout(
 														value.label
 													)}
 													{value.description ? (
-														<div className="mt-1 text-small">{value.description}</div>
+														value.inlineDescription ? (
+															<span className="text-small">
+																{" · "}
+																{value.description}
+															</span>
+														) : (
+															<div className="mt-1 text-small">{value.description}</div>
+														)
 													) : null}
 												</li>
 											);
@@ -219,18 +228,24 @@ export async function EntityDetailPage(
 			work?: { title: string };
 		}> = [],
 		work?: { title: string },
+		publication?: { year: string; language: string },
 	) => {
 		return values.map((value) => {
+			const showYear = value.year != null && String(value.year) !== publication?.year;
+			const showLanguage = value.language !== publication?.language;
 			return {
 				id: value.id,
 				label: translationLabel({ ...value, work: value.work ?? work }),
 				href: `/translation/${value.id}`,
-				description: (
-					<>
-						{value.year != null ? `${String(value.year)} · ` : null}
-						<LanguageLabel code={value.language} expand={true} />
-					</>
-				),
+				inlineDescription: publication != null,
+				description:
+					showYear || showLanguage ? (
+						<>
+							{showYear ? value.year : null}
+							{showYear && showLanguage ? " · " : null}
+							{showLanguage ? <LanguageLabel code={value.language} expand={true} /> : null}
+						</>
+					) : null,
 			};
 		});
 	};
@@ -302,6 +317,19 @@ export async function EntityDetailPage(
 		}
 		case "publication": {
 			const document = entity.document;
+			const translators = new Map(
+				(document.contained_translations ?? []).flatMap((translation) => {
+					return (translation.authors ?? []).map((translator) => {
+						return [translator.id, translator] as const;
+					});
+				}),
+			);
+			const year =
+				document.year != null
+					? String(document.year)
+					: formatDateRange(document.publication_date_from, document.publication_date_to, "en", {
+							year: "numeric",
+						});
 			field(t("subtitle"), document.subtitle);
 			field(t("other-title-information"), document.other_title_information);
 			field(
@@ -312,13 +340,33 @@ export async function EntityDetailPage(
 					to={document.publication_date_to}
 				/>,
 			);
-			field(tCard("year"), document.year);
+			field(tCard("year"), year);
 			field(tCard("language"), <LanguageLabel code={document.language} expand={true} />);
+			field(
+				tCard("translators"),
+				translators.size > 0 ? (
+					<ul className="space-y-1">
+						{Array.from(translators.values(), (translator) => {
+							return (
+								<li key={translator.id}>
+									<TBNavLink href={`/person/${translator.id}`}>{translator.name}</TBNavLink>
+								</li>
+							);
+						})}
+					</ul>
+				) : null,
+			);
 			field(tCard("isbn"), document.isbn);
 			field(t("relevant-pages"), document.relevant_pages);
 			field(t("shelfmark"), document.tbit_shelfmark);
 			field(tCard("source"), document.source);
-			relation(tCard("contains"), translations(document.contained_translations));
+			relation(
+				tCard("contains"),
+				translations(document.contained_translations, undefined, {
+					year,
+					language: document.language,
+				}),
+			);
 			relation(
 				tCard("publisher"),
 				document.publisher?.publisher_group
