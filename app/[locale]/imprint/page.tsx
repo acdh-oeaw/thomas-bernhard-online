@@ -6,8 +6,8 @@ import type { ReactNode } from "react";
 
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { env } from "#/config/env.config.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
 import type { IntlLocale } from "#/lib/i18n/locales.ts";
-import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
 import { isHttpError } from "#/lib/server/errors.ts";
 
 type ImprintPageProps = PageProps<"/[locale]/imprint">;

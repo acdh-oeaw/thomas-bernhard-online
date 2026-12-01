@@ -8,7 +8,7 @@ import { TBNavLink } from "#/components/entity-links/tb-nav-link.tsx";
 import { LanguageLabel } from "#/components/language-label.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getManifestation } from "#/lib/data.ts";
-import { getLocalizedMetadata } from "#/lib/i18n/localized-metadata.ts";
+import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
 import { translationLabel } from "#/lib/translation-label.ts";
 
 type PublicationPageProps = PageProps<"/[locale]/publication/[id]">;
