@@ -7,8 +7,25 @@ import { browser } from "react-dom";
 import type { ColorScheme, ColorSchemeState } from "#/lib/color-scheme-script.tsx";
 
 interface UseColorSchemeReturnValue {
-	colorSchemeState: ColorSchemeState;
+	/** `null` until the color scheme script has run. */
+	colorSchemeState: ColorSchemeState | null;
 	setColorScheme: (colorScheme: ColorScheme | null) => void;
+}
+
+function subscribe(listener: () => void): () => void {
+	return window.__colorScheme.subscribe(listener);
+}
+
+/**
+ * When next.js renders a page on the client only, the color scheme script only runs in a layout
+ * effect, i.e. after the first render.
+ */
+function getSnapshot(): ColorSchemeState | null {
+	return "__colorScheme" in window ? window.__colorScheme.get() : null;
+}
+
+function setColorScheme(colorScheme: ColorScheme | null): void {
+	window.__colorScheme.set(colorScheme);
 }
 
 export function useColorScheme(): UseColorSchemeReturnValue {
@@ -17,7 +34,7 @@ export function useColorScheme(): UseColorSchemeReturnValue {
 
 	const locale = useLocale();
 
-	const state = useSyncExternalStore(window.__colorScheme.subscribe, window.__colorScheme.get);
+	const state = useSyncExternalStore(subscribe, getSnapshot);
 
 	/**
 	 * When the `locale` param changes, next.js will re-render the locale layout, but not re-execute
@@ -30,6 +47,6 @@ export function useColorScheme(): UseColorSchemeReturnValue {
 
 	return {
 		colorSchemeState: state,
-		setColorScheme: window.__colorScheme.set,
+		setColorScheme,
 	};
 }

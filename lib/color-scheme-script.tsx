@@ -1,14 +1,35 @@
-import type { ReactNode } from "react";
+"use client";
 
-import { ColorSchemeScriptClient } from "#/lib/color-scheme-script.client.tsx";
+import { type ReactNode, useLayoutEffect } from "react";
 
 const dataAttribute = "uiColorScheme";
 const storageKey = "ui-color-scheme";
 
+/**
+ * The inline script handles server-rendered documents. Scripts created by react on the client do
+ * not run, so the layout effect covers pages which next.js renders on the client only (e.g.
+ * `notFound()` responses). On the client, the script is rendered as `text/plain`, which avoids
+ * react's warning about script tags rendered on the client.
+ *
+ * @see https://github.com/vercel/next.js/issues/62228
+ * @see https://nextjs.org/docs/app/guides/preventing-flash-before-hydration
+ */
 export function ColorSchemeScript(): ReactNode {
+	useLayoutEffect(() => {
+		if (!("__colorScheme" in window)) {
+			createColorSchemeScript(dataAttribute, storageKey);
+		}
+	}, []);
+
 	return (
-		<ColorSchemeScriptClient
-			script={`(${String(createColorSchemeScript)})("${dataAttribute}", "${storageKey}");`}
+		<script
+			// oxlint-disable-next-line react/no-danger
+			dangerouslySetInnerHTML={{
+				__html: `(${String(createColorSchemeScript)})("${dataAttribute}", "${storageKey}");`,
+			}}
+			id="color-scheme-script"
+			suppressHydrationWarning={true}
+			type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
 		/>
 	);
 }

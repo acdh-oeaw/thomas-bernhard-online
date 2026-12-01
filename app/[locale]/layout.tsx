@@ -5,13 +5,11 @@ import { cn } from "@acdh-oeaw/style-variants";
 import type { Metadata, Viewport } from "next";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
-import { getLocalizationScript } from "react-aria-components/i18n";
 import { jsonLdScriptProps } from "react-schemaorg";
 
 import { AppFooter } from "#/app/[locale]/_components/app-footer.tsx";
 import { AppHeader } from "#/app/[locale]/_components/app-header.tsx";
 import { AppLayout } from "#/app/[locale]/_components/app-layout.tsx";
-import { LocalizedStringsScript } from "#/app/[locale]/_components/localized-strings.client.tsx";
 import { Providers } from "#/app/[locale]/_components/providers.tsx";
 import { TailwindIndicator } from "#/app/[locale]/_components/tailwind-indicator.tsx";
 import { id } from "#/components/ui/main-content.tsx";
@@ -110,14 +108,6 @@ export default async function LocaleLayout(props: Readonly<LocaleLayoutProps>): 
 				/>
 
 				<ColorSchemeScript />
-
-				{/**
-				 * @see https://react-spectrum.adobe.com/react-aria/ssr.html#optimizing-bundle-size
-				 *
-				 * TODO: only include translations for components actually used
-				 * @see https://react-spectrum.adobe.com/react-aria/ssr.html#advanced-optimization
-				 */}
-				<LocalizedStringsScript locale={locale} script={getLocalizationScript(locale)} />
 
 				<Providers locale={locale} messages={clientMessages}>
 					<AnalyticsScript

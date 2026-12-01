@@ -3,6 +3,7 @@ import type { NextConfig as Config } from "next";
 import createI18nPlugin from "next-intl/plugin";
 
 import { env } from "#/config/env.config.ts";
+import { languages } from "#/lib/i18n/locales.ts";
 
 const config: Config = {
 	// cacheComponents: true,
@@ -26,7 +27,14 @@ const config: Config = {
 			"*.css": {
 				loaders: ["@tailwindcss/turbopack"],
 			},
-			...localesPlugin.turbopack([{ condition: "browser", locales: [] }]).rules,
+			/**
+			 * Bundle react-aria strings for all supported languages, instead of injecting them with
+			 * `LocalizedStringProvider`, whose inline script does not run when next.js renders a page on
+			 * the client only (e.g. `notFound()` responses).
+			 *
+			 * @see https://github.com/vercel/next.js/issues/62228
+			 */
+			...localesPlugin.turbopack({ locales: [...languages] }).rules,
 		},
 	},
 	typedRoutes: false,

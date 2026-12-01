@@ -26,6 +26,10 @@ export function ColorSchemeSelect(props: Readonly<ColorSchemeSelectProps>): Reac
 		setColorScheme(value === "system" ? null : value);
 	}
 
+	if (colorSchemeState == null) {
+		return <ColorSchemeSelectPlaceholder />;
+	}
+
 	const selectedKey = colorSchemeState.kind === "system" ? "system" : colorSchemeState.colorScheme;
 
 	const icons = {
@@ -57,4 +61,8 @@ export function ColorSchemeSelect(props: Readonly<ColorSchemeSelectProps>): Reac
 			</Popover>
 		</Select>
 	);
+}
+
+export function ColorSchemeSelectPlaceholder(): ReactNode {
+	return <div className="size-10" />;
 }
