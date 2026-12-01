@@ -1,16 +1,12 @@
-import { assert } from "@acdh-oeaw/lib";
 import { Client } from "typesense";
 
 import { env } from "#/config/env.config.ts";
 import { clientConfig } from "#/config/typesense.config.ts";
 
 export function createTypesenseClient(): Client {
-	const apiKey = env.NEXT_PUBLIC_TYPESENSE_SEARCH_API_KEY;
-	assert(apiKey, "Missing `NEXT_PUBLIC_TYPESENSE_SEARCH_API_KEY` environment variable.");
-
 	return new Client({
 		...clientConfig,
-		apiKey,
+		apiKey: env.NEXT_PUBLIC_TYPESENSE_SEARCH_API_KEY,
 		nodes: [
 			{
 				host: env.NEXT_PUBLIC_TYPESENSE_HOST,
