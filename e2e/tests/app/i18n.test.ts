@@ -45,28 +45,7 @@ test.describe("i18n", () => {
 	}) => {
 		const i18n = await createI18n("de-AT");
 		const response = await page.goto("/de/unknown");
-		/**
-		 * When streaming a response, because the root layout has a suspense boundary or a
-		 * `loading.tsx`, the response status code will always be 200.
-		 *
-		 * @see https://nextjs.org/docs/app/building-your-application/routing/loading-ui-and-streaming#status-codes
-		 * @see https://nextjs.org/docs/app/api-reference/file-conventions/not-found
-		 *
-		 * This should not be an issue for seo, but to avoid this anyway you can move `loading.tsx`
-		 * one level down (and add a `layout.tsx` which just passes children through):
-		 *
-		 * - [locale]
-		 *   - layout.tsx
-		 *   - not-found.tsx
-		 *   - [...notfound]
-		 *     - page.tsx
-		 *   - (index)
-		 *     - layout.tsx (pass-through)
-		 *     - loading.tsx
-		 *     - page.tsx
-		 */
-		expect(response?.status()).toBe(200);
-		// expect(response?.status()).toBe(404);
+		expect(response?.status()).toBe(404);
 		await expect(page.getByRole("heading", { name: i18n.t("NotFoundPage.title") })).toBeVisible();
 	});
 
