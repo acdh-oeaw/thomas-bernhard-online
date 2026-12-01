@@ -32,6 +32,7 @@
 	"i18n-ally.review.enabled": false,
 	"i18n-ally.sortKeys": true,
 	"i18n-ally.tabStyle": "tab",
+	"js/ts.tsdk.path": "node_modules/typescript",
 	"less.validate": false,
 	"scss.validate": false,
 	"search.exclude": {
@@ -46,8 +47,8 @@
 	"typescript.inlayHints.parameterNames.enabled": "all",
 	"typescript.preferences.autoImportFileExcludePatterns": [
 		"lucide-react",
-		"next/router.d.ts",
-		"next/dist/client/router.d.ts"
+		"next/dist/client/router.d.ts",
+		"next/router.d.ts"
 	],
 	"typescript.preferences.importModuleSpecifier": "non-relative",
 	"typescript.preferences.preferTypeOnlyAutoImports": true,
@@ -68,6 +69,5 @@
 	},
 	"[yaml]": {
 		"editor.insertSpaces": true
-	},
-	"js/ts.tsdk.path": "node_modules/typescript"
+	}
 }
