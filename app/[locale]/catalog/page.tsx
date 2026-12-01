@@ -1,8 +1,9 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import { NuqsProvider } from "#/app/[locale]/_components/nuqs-adapter.tsx";
+import { SearchFallback } from "#/app/[locale]/_components/search-fallback.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
 
@@ -34,9 +35,11 @@ export default async function CatalogPage(): Promise<ReactNode> {
 
 				<p className="max-w-text text-pretty text-text-weak">{t("intro")}</p>
 
-				<NuqsProvider>
-					<CatalogView collectionName="work" />
-				</NuqsProvider>
+				<Suspense fallback={<SearchFallback />}>
+					<NuqsProvider>
+						<CatalogView collectionName="work" />
+					</NuqsProvider>
+				</Suspense>
 			</section>
 		</MainContent>
 	);

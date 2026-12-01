@@ -1,8 +1,9 @@
 import type { Metadata, ResolvingMetadata } from "next";
 import { getTranslations } from "next-intl/server";
-import type { ReactNode } from "react";
+import { type ReactNode, Suspense } from "react";
 
 import { NuqsProvider } from "#/app/[locale]/_components/nuqs-adapter.tsx";
+import { SearchFallback } from "#/app/[locale]/_components/search-fallback.tsx";
 import { UnifiedSearch } from "#/app/[locale]/_components/unified-search.tsx";
 import { MainContent } from "#/components/ui/main-content.tsx";
 import { getLocalizedMetadata } from "#/lib/i18n/alternates.ts";
@@ -31,9 +32,11 @@ export default async function SearchPage(): Promise<ReactNode> {
 
 				<p className="max-w-text text-pretty text-text-weak">{t("universal-search-intro")}</p>
 
-				<NuqsProvider>
-					<UnifiedSearch />
-				</NuqsProvider>
+				<Suspense fallback={<SearchFallback />}>
+					<NuqsProvider>
+						<UnifiedSearch />
+					</NuqsProvider>
+				</Suspense>
 			</section>
 		</MainContent>
 	);
