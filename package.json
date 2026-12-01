@@ -25,12 +25,7 @@
 		"test:e2e:install": "playwright install --with-deps",
 		"types:check": "tsc --noEmit",
 		"types:generate": "ENV_VALIDATION=disabled next typegen",
-		"typesense:create-joined-schema": "node --env-file-if-exists=./.env.local ./scripts/typesense/create-joined-schema.ts",
-		"typesense:demonstrate-joins": "node --env-file-if-exists=./.env.local ./scripts/typesense/demonstrate-joins.ts",
-		"typesense:generate-schema": "node --env-file-if-exists=./.env.local ./scripts/typesense/get-schema.ts",
-		"typesense:local:down": "docker compose -f ./docker/compose.yaml down",
-		"typesense:local:seed": "node --env-file-if-exists=./.env.local ./scripts/typesense/seed-local.ts",
-		"typesense:local:up": "docker compose -f ./docker/compose.yaml up -d --wait"
+		"typesense:generate-schema": "node --env-file-if-exists=./.env.local ./scripts/typesense/get-schema.ts"
 	},
 	"dependencies": {
 		"@acdh-oeaw/lib": "^0.3.7",

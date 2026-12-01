@@ -23,9 +23,8 @@ export type CollectionName = keyof typeof collections;
 
 /**
  * The collection the app's own UI is built around. The registry also holds the collections it joins
- * to (`translations`, `performances` — see `scripts/typesense/create-joined-schema.ts`), which have
- * different fields, so components that render _work_ documents pin themselves to this name rather
- * than accepting any `CollectionName`.
+ * to (`translation`, `performance`, …), which have different fields, so components that render
+ * _work_ documents pin themselves to this name rather than accepting any `CollectionName`.
  */
 export type WorkCollectionName = "work";
 
