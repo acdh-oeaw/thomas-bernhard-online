@@ -17,9 +17,10 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const { id } = await props.params;
 	const person = await getPerson(id);
+	if (person == null) notFound();
 
 	return {
-		title: person?.name ?? "Person",
+		title: person.name,
 		...(await getLocalizedMetadata(`/person/${id}`, parent)),
 	};
 }
@@ -28,13 +29,7 @@ export default async function PersonPage(props: Readonly<PersonPageProps>): Prom
 	const { id } = await props.params;
 
 	const t = await getTranslations("WorkPage");
-	let person: Awaited<ReturnType<typeof getPerson>> = null;
-
-	try {
-		person = await getPerson(id);
-	} catch {
-		notFound();
-	}
+	const person = await getPerson(id);
 	if (person == null) notFound();
 
 	return (

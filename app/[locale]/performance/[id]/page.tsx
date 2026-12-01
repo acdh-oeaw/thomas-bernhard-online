@@ -49,9 +49,10 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const { id } = await props.params;
 	const performance = await getPerformance(id);
+	if (performance == null) notFound();
 
 	return {
-		title: performance?.title ?? "Performance",
+		title: performance.title,
 		...(await getLocalizedMetadata(`/performance/${id}`, parent)),
 	};
 }
@@ -63,13 +64,7 @@ export default async function PerformancePage(
 
 	const t = await getTranslations("WorkPage");
 	const tCard = await getTranslations("ResultCard");
-	let performance: Awaited<ReturnType<typeof getPerformance>> = null;
-
-	try {
-		performance = await getPerformance(id);
-	} catch {
-		notFound();
-	}
+	const performance = await getPerformance(id);
 	if (performance == null) notFound();
 
 	return (

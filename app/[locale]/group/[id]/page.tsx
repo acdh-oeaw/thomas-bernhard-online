@@ -16,9 +16,10 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const { id } = await props.params;
 	const group = await getGroup(id);
+	if (group == null) notFound();
 
 	return {
-		title: group?.name ?? "Group",
+		title: group.name,
 		...(await getLocalizedMetadata(`/group/${id}`, parent)),
 	};
 }
@@ -28,13 +29,7 @@ export default async function GroupPage(props: Readonly<GroupPageProps>): Promis
 
 	const t = await getTranslations("WorkPage");
 	const tField = await getTranslations("Collection.field");
-	let group: Awaited<ReturnType<typeof getGroup>> = null;
-
-	try {
-		group = await getGroup(id);
-	} catch {
-		notFound();
-	}
+	const group = await getGroup(id);
 	if (group == null) notFound();
 
 	return (

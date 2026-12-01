@@ -49,9 +49,10 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const { id } = await props.params;
 	const event = await getEvent(id);
+	if (event == null) notFound();
 
 	return {
-		title: event?.title ?? "Event",
+		title: event.title,
 		...(await getLocalizedMetadata(`/event/${id}`, parent)),
 	};
 }
@@ -61,13 +62,7 @@ export default async function EventPage(props: Readonly<EventPageProps>): Promis
 
 	const t = await getTranslations("WorkPage");
 	const tCard = await getTranslations("ResultCard");
-	let event: Awaited<ReturnType<typeof getEvent>> = null;
-
-	try {
-		event = await getEvent(id);
-	} catch {
-		notFound();
-	}
+	const event = await getEvent(id);
 	if (event == null) notFound();
 
 	return (
