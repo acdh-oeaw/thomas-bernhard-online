@@ -60,7 +60,7 @@ are read from the environment and validated in `config/env.config.ts`.
 | `NEXT_PUBLIC_TYPESENSE_HOST`              | Yes      | Typesense host name, without the protocol or port.                                                                                                                                                       |
 | `NEXT_PUBLIC_TYPESENSE_PORT`              | Yes      | Integer port used by the Typesense client, for example `443`.                                                                                                                                            |
 | `NEXT_PUBLIC_TYPESENSE_PROTOCOL`          | No       | `http` or `https`; defaults to `https`.                                                                                                                                                                  |
-| `NEXT_PUBLIC_TYPESENSE_SEARCH_API_KEY`    | Yes      | Search-only API key used by the application client.                                                                                                                                                      |
+| `NEXT_PUBLIC_TYPESENSE_SEARCH_API_KEY`    | Yes      | Read-only API key used by the application client and the schema generator; see [API key permissions](#api-key-permissions).                                                                              |
 | `NEXT_PUBLIC_TYPESENSE_COLLECTION_PREFIX` | No       | Prefix added to physical collection names. For example, `tbo_` plus registry name `work` addresses `tbo_work`. Defaults to an empty string.                                                              |
 | `NEXT_PUBLIC_TYPESENSE_COLLECTIONS`       | Yes      | Comma-separated, unprefixed registry names to retrieve when generating `lib/typesense/collections.ts`, for example `work,translation,publication,performance,event,person,group`. Whitespace is trimmed. |
 
@@ -73,9 +73,22 @@ colliding.
 
 The collections are populated by a backend service outside this repository, on the shared Typesense
 server at `typesense.acdh.oeaw.ac.at`. The application, including the scripts in
-`scripts/typesense/`, only ever reads from Typesense with a search-only key, so development uses the
-shared server directly; `.env.local.example` is set up for it, only the search key needs to be
-filled in.
+`scripts/typesense/`, only ever reads from Typesense, so development uses the shared server
+directly; `.env.local.example` is set up for it, only the API key needs to be filled in.
+
+### API key permissions
+
+`NEXT_PUBLIC_TYPESENSE_SEARCH_API_KEY` is shipped to the browser, so it must be read-only. Despite
+its name, a key with only `documents:search` is not enough: the schema generator also retrieves
+collection definitions. The key needs these actions, scoped to the prefixed collections (e.g.
+`tbo_*`):
+
+- `documents:search`, used by the application and by the generator's facet queries.
+- `collections:get`, used by the generator to retrieve each collection's schema.
+
+`collections:list` is not needed, because the generator retrieves the collections named in
+`NEXT_PUBLIC_TYPESENSE_COLLECTIONS` one by one. The key configured in the repository variables has
+these permissions.
 
 ## Schema generation
 
