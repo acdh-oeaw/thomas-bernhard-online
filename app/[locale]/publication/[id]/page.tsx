@@ -19,9 +19,10 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const { id } = await props.params;
 	const publication = await getManifestation(id);
+	if (publication == null) notFound();
 
 	return {
-		title: publication?.title,
+		title: publication.title,
 		...(await getLocalizedMetadata(`/publication/${id}`, parent)),
 	};
 }

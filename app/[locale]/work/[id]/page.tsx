@@ -61,21 +61,13 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const { id } = await props.params;
 
-	const t = await getTranslations("WorkPage");
-	const localizedMetadata = await getLocalizedMetadata(`/work/${id}`, parent);
-	try {
-		const document = await getWork(id);
+	const document = await getWork(id);
+	if (document == null) notFound();
 
-		return {
-			title: document?.title ?? t("default-title"),
-			...localizedMetadata,
-		};
-	} catch {
-		return {
-			title: t("default-title"),
-			...localizedMetadata,
-		};
-	}
+	return {
+		title: document.title,
+		...(await getLocalizedMetadata(`/work/${id}`, parent)),
+	};
 }
 
 export default async function WorkPage(props: Readonly<WorkPageProps>): Promise<ReactNode> {
@@ -84,13 +76,7 @@ export default async function WorkPage(props: Readonly<WorkPageProps>): Promise<
 	const t = await getTranslations("WorkPage");
 	// Reusable, collection-specific field labels.
 	const tField = await getTranslations("Collection.field");
-	let document: Awaited<ReturnType<typeof getWorkWithRelations>> = null;
-
-	try {
-		document = await getWorkWithRelations(id);
-	} catch {
-		notFound();
-	}
+	const document = await getWorkWithRelations(id);
 	if (document == null) notFound();
 
 	const { title, category, performances, translations, sameas, year } = document;

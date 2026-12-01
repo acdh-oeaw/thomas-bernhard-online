@@ -20,9 +20,10 @@ export async function generateMetadata(
 ): Promise<Metadata> {
 	const { id } = await props.params;
 	const translation = await getTranslation(id);
+	if (translation == null) notFound();
 
 	return {
-		title: translation?.title ?? "Translation",
+		title: translation.title,
 		...(await getLocalizedMetadata(`/translation/${id}`, parent)),
 	};
 }
@@ -34,13 +35,7 @@ export default async function TranslationPage(
 	const locale = await getLocale();
 
 	const t = await getTranslations("WorkPage");
-	let translation: Awaited<ReturnType<typeof getTranslation>> = null;
-
-	try {
-		translation = await getTranslation(id);
-	} catch {
-		notFound();
-	}
+	const translation = await getTranslation(id);
 	if (translation == null) notFound();
 
 	const translatorNames =
